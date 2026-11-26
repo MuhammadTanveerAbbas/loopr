@@ -88,7 +88,7 @@ function StatCard({
   const isLight = style === "yellow" || style === "green" || style === "white";
   return (
     <div
-      className={`${s.card} border-2 border-black rounded-2xl p-4 shadow-[0_5px_0_#0a0a0a] flex flex-col gap-3 animate-fade-up`}
+      className={`${s.card} border-2 border-black rounded-2xl p-4 shadow-hard-5 flex flex-col gap-3 animate-fade-up`}
     >
       <div className="flex items-start justify-between gap-2">
         <div
@@ -99,7 +99,7 @@ function StatCard({
         {trend !== undefined && trend !== null && (
           <div
             className={`flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border border-black/15
-            ${trend > 0 ? "bg-green-100 text-green-800 border-green-300" : trend < 0 ? "bg-red-100 text-red-800 border-red-300" : "bg-black/5 text-foreground/60"}`}
+            ${trend > 0 ? "bg-success-soft text-success-ink border-success" : trend < 0 ? "bg-danger-soft text-danger-ink border-danger" : "bg-black/5 text-foreground/60"}`}
           >
             {trend > 0 ? (
               <TrendingUp className="h-3 w-3" />
@@ -139,7 +139,7 @@ function SectionTitle({
 }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <h2 className="text-sm font-extrabold uppercase tracking-wider text-foreground/70">
+      <h2 className="text-sm font-extrabold text-foreground/70">
         {children}
       </h2>
       {action}
@@ -151,7 +151,7 @@ function SectionTitle({
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={`bg-white border-2 border-black rounded-2xl shadow-[0_5px_0_#0a0a0a] p-5 ${className}`}
+      className={`bg-white border-2 border-black rounded-2xl shadow-hard-5 p-5 ${className}`}
     >
       {children}
     </div>
@@ -218,7 +218,7 @@ function Dashboard() {
         <div className="flex items-center gap-2">
           <Link
             to="/leads"
-            className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide bg-foreground text-background border-2 border-black rounded-xl px-3 py-2 shadow-[0_3px_0_#0a0a0a] hover:shadow-none hover:translate-y-px transition-all shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-foreground text-background border-2 border-black rounded-xl px-3 py-2 shadow-hard-3 hover:shadow-none hover:translate-y-px transition-[opacity,transform] shrink-0"
           >
             All leads <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -314,7 +314,7 @@ function Dashboard() {
                 {recentLeads.map((lead, i) => (
                   <div
                     key={lead.id}
-                    className="flex items-center gap-3 p-2.5 rounded-xl border-2 border-black/8 hover:border-black/20 hover:bg-foreground/[0.02] transition-all animate-fade-up"
+                    className="flex items-center gap-3 p-2.5 rounded-xl border-2 border-black/8 hover:border-black/20 hover:bg-foreground/[0.02] transition-[opacity,transform] animate-fade-up"
                     style={{ animationDelay: `${i * 0.05}s` }}
                   >
                     <div className="w-8 h-8 rounded-xl bg-brand-yellow border-2 border-black flex items-center justify-center text-xs font-extrabold shrink-0">
@@ -341,7 +341,7 @@ function Dashboard() {
           <SectionTitle
             action={
               atRisk.length > 0 ? (
-                <span className="text-[10px] font-extrabold bg-destructive text-white border-2 border-black px-2 py-0.5 rounded-full shadow-[0_2px_0_#0a0a0a]">
+                <span className="text-[10px] font-extrabold bg-destructive text-white border-2 border-black px-2 py-0.5 rounded-full shadow-hard-2">
                   {atRisk.length}
                 </span>
               ) : undefined
@@ -411,7 +411,7 @@ function Dashboard() {
           </div>
 
           {/* AI CTA */}
-          <div className="mt-auto bg-brand-yellow border-2 border-black rounded-xl p-3.5 shadow-[0_3px_0_#0a0a0a]">
+          <div className="mt-auto bg-brand-yellow border-2 border-black rounded-xl p-3.5 shadow-hard-3">
             <div className="flex items-start gap-2.5">
               <Brain className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
@@ -436,12 +436,12 @@ function Dashboard() {
 
 /* ── Bar chart ── */
 const STAGE_COLORS: Record<string, string> = {
-  New: "#ffe14d",
-  Contacted: "#0a0a0a",
-  Replied: "#ff6b35",
-  "Call Booked": "#2ecc71",
-  "Proposal Sent": "#ff6b9d",
-  Negotiating: "#ff6b35",
+  New: "var(--brand-yellow)",
+  Contacted: "var(--brand-black)",
+  Replied: "var(--brand-orange)",
+  "Call Booked": "var(--success)",
+  "Proposal Sent": "var(--brand-pink)",
+  Negotiating: "var(--brand-orange)",
 };
 
 function PipelineBarChart({ stageCounts }: { stageCounts: Record<string, number> }) {
@@ -496,7 +496,7 @@ function PipelineBarChart({ stageCounts }: { stageCounts: Record<string, number>
                         height: `${h}%`,
                         background: d.color,
                         borderRadius: "6px 6px 0 0",
-                        boxShadow: "0 3px 0 #0a0a0a",
+                        boxShadow: "0 3px 0 var(--brand-black)",
                         animationDelay: `${i * 0.07}s`,
                       }}
                     />
@@ -513,7 +513,7 @@ function PipelineBarChart({ stageCounts }: { stageCounts: Record<string, number>
             {stages.map((d) => (
               <div
                 key={d.key}
-                className="flex-1 text-center text-[9px] font-extrabold text-foreground/50 uppercase leading-tight"
+                className="flex-1 text-center text-[9px] font-extrabold text-foreground/50 leading-tight"
               >
                 {d.key.replace(" ", "\n")}
               </div>
@@ -542,20 +542,20 @@ function PipelineBarChart({ stageCounts }: { stageCounts: Record<string, number>
 
 /* ── Funnel ── */
 const FUNNEL_COLORS: Record<string, string> = {
-  New: "#ffe14d",
-  Contacted: "#0a0a0a",
-  Replied: "#ff6b35",
-  "Call Booked": "#2ecc71",
-  "Proposal Sent": "#ff6b9d",
-  Negotiating: "#ff6b35",
-  Won: "#2ecc71",
+  New: "var(--brand-yellow)",
+  Contacted: "var(--brand-black)",
+  Replied: "var(--brand-orange)",
+  "Call Booked": "var(--success)",
+  "Proposal Sent": "var(--brand-pink)",
+  Negotiating: "var(--brand-orange)",
+  Won: "var(--success)",
 };
 const FUNNEL_TEXT: Record<string, string> = {
-  "#ffe14d": "text-foreground",
-  "#0a0a0a": "text-white",
-  "#ff6b35": "text-white",
-  "#2ecc71": "text-foreground",
-  "#ff6b9d": "text-white",
+  "var(--brand-yellow)": "text-foreground",
+  "var(--brand-black)": "text-white",
+  "var(--brand-orange)": "text-white",
+  "var(--success)": "text-foreground",
+  "var(--brand-pink)": "text-white",
 };
 
 function FunnelChart({ stageCounts }: { stageCounts: Record<string, number> }) {
@@ -604,7 +604,7 @@ function FunnelChart({ stageCounts }: { stageCounts: Record<string, number> }) {
             </div>
             <div className="h-6 bg-foreground/5 border-2 border-black rounded-lg overflow-hidden">
               <div
-                className={`h-full flex items-center justify-end pr-2 border-r-2 border-black transition-all duration-700 animate-fade-up`}
+                className={`h-full flex items-center justify-end pr-2 border-r-2 border-black transition-[opacity,transform] duration-700 animate-fade-up`}
                 style={{ width: `${w}%`, background: s.color }}
               >
                 <span className={`text-[10px] font-extrabold ${textColor}`}>{s.count}</span>

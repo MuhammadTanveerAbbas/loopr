@@ -118,7 +118,7 @@ function Header() {
     <header className="sticky top-0 z-30 bg-brand-yellow border-b-3 border-black">
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
         <BrandLockup size={42} />
-        <nav className="hidden md:flex items-center gap-7 text-sm font-bold uppercase tracking-wide">
+        <nav className="hidden md:flex items-center gap-7 text-sm font-bold">
           {links.map((l) => (
             <a
               key={l.href}
@@ -148,25 +148,25 @@ function Hero() {
       {/* Floating sticker decorations */}
       <div
         aria-hidden
-        className="hidden md:block absolute top-20 left-8 brutal-card-pink px-3 py-2 text-xs font-extrabold uppercase rotate-[-8deg] animate-float"
+        className="hidden md:block absolute top-20 left-8 brutal-card-pink px-3 py-2 text-xs font-extrabold rotate-[-8deg] animate-float"
       >
-        ⚡ AI-powered
+        AI-powered
       </div>
       <div
         aria-hidden
-        className="hidden md:block absolute top-32 right-8 brutal-card-yellow px-3 py-2 text-xs font-extrabold uppercase rotate-6 animate-float"
+        className="hidden md:block absolute top-32 right-8 brutal-card-yellow px-3 py-2 text-xs font-extrabold rotate-6 animate-float"
         style={{ animationDelay: "1.5s" }}
       >
         Built for solo
       </div>
 
       <div
-        className="mb-8 animate-fade-up inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl font-extrabold text-sm tracking-wide select-none"
+        className="mb-8 animate-fade-up inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl font-extrabold text-sm select-none"
         style={{
-          background: "linear-gradient(135deg, #f97316 0%, #fb923c 60%, #fdba74 100%)",
-          border: "2.5px solid #0a0a0a",
-          boxShadow: "0 6px 0 #0a0a0a",
-          color: "#fff",
+          background: "var(--brand-orange)",
+          border: "2.5px solid var(--brand-black)",
+          boxShadow: "0 6px 0 var(--brand-black)",
+          color: "var(--brand-black)",
           textShadow: "0 1px 2px rgba(0,0,0,0.25)",
         }}
       >
@@ -190,8 +190,8 @@ function Hero() {
         A really good notebook
         <br />
         <span
-          className="inline-block bg-brand-orange text-white px-4 -rotate-1 border-3 border-black mt-2"
-          style={{ boxShadow: "0 6px 0 #0A0A0A" }}
+          className="inline-block bg-brand-orange text-black px-6 py-5 -rotate-1 border-3 border-black mt-2"
+          style={{ boxShadow: "0 6px 0 var(--brand-black)" }}
         >
           that also thinks.
         </span>
@@ -200,8 +200,8 @@ function Hero() {
         className="mt-8 text-lg md:text-xl font-bold text-foreground/80 max-w-2xl mx-auto animate-fade-up"
         style={{ animationDelay: "0.2s" }}
       >
-        Track every deal in a calm, focused interface. Spreadsheet, Kanban, and a daily AI briefing
-        no bloat, no mass spam.
+        Track every deal in a calm, focused interface. Spreadsheet, Kanban, and a daily AI briefing,
+        not bloat or mass spam.
       </p>
       <div
         className="mt-10 flex flex-wrap justify-center gap-4 animate-fade-up"
@@ -228,7 +228,7 @@ function HeroPreview() {
   return (
     <div
       ref={ref}
-      className={`mt-16 mx-auto max-w-4xl transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
+      className={`mt-16 mx-auto max-w-4xl transition-[opacity,transform] duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
     >
       <div className="brutal-card p-6 md:p-8">
         <div className="flex items-center gap-2 mb-5 pb-4 border-b-2 border-black">
@@ -276,7 +276,7 @@ function HeroPreview() {
               >
                 {/* Header row */}
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-extrabold uppercase tracking-wider opacity-80">
+                  <div className="text-xs font-extrabold opacity-80">
                     {k.label}
                   </div>
                   <span
@@ -345,10 +345,10 @@ function MiniBars() {
               className="w-full border-2 border-black animate-bar-grow"
               style={{
                 height: `${(h / niceMax) * 100}%`,
-                background: "linear-gradient(180deg, #ff6b9d, #ff6b35)",
+                background: "linear-gradient(180deg, var(--brand-pink), var(--brand-orange))",
                 animationDelay: `${i * 0.05}s`,
                 borderRadius: "6px 6px 0 0",
-                boxShadow: "0 3px 0 #0A0A0A",
+                boxShadow: "0 3px 0 var(--brand-black)",
               }}
             />
           </div>
@@ -358,7 +358,7 @@ function MiniBars() {
         {months.map((m, mi) => (
           <div
             key={`${m}-${mi}`}
-            className="flex-1 text-center text-[10px] font-extrabold text-foreground/70"
+            className="flex-1 text-center text-[11px] font-extrabold text-foreground/70"
           >
             {m}
           </div>
@@ -393,7 +393,7 @@ function Features() {
     {
       icon: Mail,
       title: "Reply analyzer",
-      desc: "Paste any reply  get sentiment, intent, and a suggested next move.",
+      desc: "Paste any reply: get sentiment, intent, and a suggested next move.",
       color: "var(--brand-orange)",
     },
     {
@@ -422,7 +422,7 @@ function Features() {
             <div className="brutal-card p-6 h-full hover:translate-y-0.75 transition-transform">
               <div
                 className="w-12 h-12 mb-4 border-[2.5px] border-black rounded-xl flex items-center justify-center"
-                style={{ background: f.color, boxShadow: "0 3px 0 #0A0A0A" }}
+                style={{ background: f.color, boxShadow: "0 3px 0 var(--brand-black)" }}
               >
                 <f.icon className="h-5 w-5 text-black" strokeWidth={2.5} />
               </div>
@@ -469,7 +469,7 @@ function ChartShowcase() {
               <li key={t} className="flex items-start gap-3 text-foreground font-semibold">
                 <div
                   className="w-6 h-6 mt-0.5 shrink-0 bg-success border-2 border-black rounded-full flex items-center justify-center"
-                  style={{ boxShadow: "0 2px 0 #0A0A0A" }}
+                  style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 text-black" strokeWidth={3} />
                 </div>
@@ -480,18 +480,18 @@ function ChartShowcase() {
         </div>
         <div
           ref={ref}
-          className={`brutal-card p-5 sm:p-7 transition-all duration-700 ${visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"}`}
+          className={`brutal-card p-5 sm:p-7 transition-[opacity,transform] duration-700 ${visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"}`}
         >
           <div className="flex items-center justify-between mb-5">
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-foreground/60">
+              <div className="text-xs font-extrabold text-foreground/60">
                 Pipeline by stage
               </div>
               <div className="text-xl font-extrabold text-foreground">Example stages</div>
             </div>
             <div
               className="w-10 h-10 bg-brand-orange border-[2.5px] border-black rounded-xl flex items-center justify-center shrink-0"
-              style={{ boxShadow: "0 3px 0 #0A0A0A" }}
+              style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
             >
               <BarChart3 className="h-5 w-5 text-white" strokeWidth={2.5} />
             </div>
@@ -508,7 +508,7 @@ function ChartShowcase() {
                     background: s.color,
                     animationDelay: `${i * 0.12}s`,
                     borderRadius: "6px 6px 0 0",
-                    boxShadow: "0 3px 0 #0A0A0A",
+                    boxShadow: "0 3px 0 var(--brand-black)",
                   }}
                 />
               </div>
@@ -520,7 +520,7 @@ function ChartShowcase() {
             {stages.map((s) => (
               <div
                 key={s.name}
-                className="flex-1 text-center text-[9px] sm:text-[11px] font-extrabold text-foreground uppercase leading-tight"
+                className="flex-1 text-center text-[11px] font-extrabold text-foreground leading-tight"
               >
                 {s.name}
               </div>
@@ -533,7 +533,7 @@ function ChartShowcase() {
             <Donut label="Reply" value={42} sample />
             <Donut label="Win" value={18} sample />
           </div>
-          <p className="mt-4 text-center text-[11px] font-bold text-foreground/60 uppercase tracking-wide">
+          <p className="mt-4 text-center text-[11px] font-bold text-foreground/60">
             Illustrative sample data
           </p>
         </div>
@@ -548,12 +548,18 @@ function Donut({ label, value, sample }: { label: string; value: number; sample?
   const offset = c - (value / 100) * c;
   return (
     <div className="brutal-card-yellow p-2 sm:p-3 flex items-center gap-2 sm:gap-3">
-      <svg width="44" height="44" viewBox="0 0 56 56" className="-rotate-90 shrink-0">
+      <svg
+        width="44"
+        height="44"
+        viewBox="0 0 56 56"
+        className="-rotate-90 shrink-0"
+        aria-hidden="true"
+      >
         <circle
           cx="28"
           cy="28"
           r={r}
-          stroke="#0A0A0A"
+          stroke="var(--brand-black)"
           strokeOpacity="0.15"
           strokeWidth="6"
           fill="none"
@@ -562,8 +568,8 @@ function Donut({ label, value, sample }: { label: string; value: number; sample?
           cx="28"
           cy="28"
           r={r}
-          stroke="#0A0A0A"
-          className="transition-all duration-1000"
+          stroke="var(--brand-black)"
+          className="transition-[opacity,transform] duration-1000"
           strokeWidth="6"
           fill="none"
           strokeLinecap="round"
@@ -575,7 +581,7 @@ function Donut({ label, value, sample }: { label: string; value: number; sample?
         <div className="text-base sm:text-lg font-extrabold text-black leading-none">
           {sample ? "-" : `${value}%`}
         </div>
-        <div className="text-[9px] sm:text-[10px] font-bold uppercase text-black/70 mt-1 truncate">
+        <div className="text-[11px] font-bold text-black/70 mt-1 truncate">
           {label}
         </div>
       </div>
@@ -620,13 +626,13 @@ function Workflow_() {
             >
               <div
                 className="absolute -top-4 -right-4 w-10 h-10 bg-black text-white rounded-full flex items-center justify-center font-extrabold text-base border-[2.5px] border-black"
-                style={{ boxShadow: "0 3px 0 #FF6B35" }}
+                style={{ boxShadow: "0 3px 0 var(--brand-orange)" }}
               >
                 {i + 1}
               </div>
               <div
                 className="w-12 h-12 mb-4 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center"
-                style={{ boxShadow: "0 3px 0 #0A0A0A" }}
+                style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
               >
                 <s.icon className="h-5 w-5 text-black" strokeWidth={2.5} />
               </div>
@@ -672,14 +678,14 @@ function Comparison() {
       return v ? (
         <div
           className={`mx-auto w-8 h-8 ${accent ? "bg-success" : "bg-white"} border-[2.5px] border-black rounded-lg flex items-center justify-center`}
-          style={{ boxShadow: "0 3px 0 #0A0A0A" }}
+          style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
         >
           <CheckCircle2 className="h-4 w-4 text-black" strokeWidth={3} />
         </div>
       ) : (
         <div
           className="mx-auto w-8 h-8 bg-white border-[2.5px] border-black rounded-lg flex items-center justify-center"
-          style={{ boxShadow: "0 3px 0 #0A0A0A" }}
+          style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
         >
           <X className="h-4 w-4 text-black" strokeWidth={3} />
         </div>
@@ -712,11 +718,11 @@ function Comparison() {
           <table className="w-full text-center">
             <thead>
               <tr className="border-b-3 border-black">
-                <th className="text-left px-5 py-6 text-xs font-extrabold uppercase tracking-wider text-foreground/60 w-[25%]">
+                <th className="text-left px-5 py-6 text-xs font-extrabold text-foreground/60 w-[25%]">
                   <div className="flex flex-col items-start gap-2">
                     <div
                       className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white"
-                      style={{ boxShadow: "0 3px 0 #0a0a0a" }}
+                      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
                     >
                       <LayoutList className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
@@ -735,8 +741,8 @@ function Comparison() {
                       <LoopMark size={22} className="text-white" />
                     </div>
                     <div>
-                      <div className="text-white font-extrabold text-base leading-tight">Loopr</div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-white/75 mt-0.5">
+                      <div className="text-black font-extrabold text-base leading-tight">Loopr</div>
+                      <div className="text-[11px] font-bold text-white/75 mt-0.5">
                         Focused CRM
                       </div>
                     </div>
@@ -746,7 +752,7 @@ function Comparison() {
                   <div className="flex flex-col items-center gap-2">
                     <div
                       className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white"
-                      style={{ boxShadow: "0 3px 0 #0a0a0a" }}
+                      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
                     >
                       <Building2 className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
@@ -754,7 +760,7 @@ function Comparison() {
                       <div className="font-extrabold text-base text-foreground leading-tight">
                         HubSpot
                       </div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-0.5">
+                      <div className="text-[11px] font-bold text-foreground/50 mt-0.5">
                         Big CRM
                       </div>
                     </div>
@@ -764,7 +770,7 @@ function Comparison() {
                   <div className="flex flex-col items-center gap-2">
                     <div
                       className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white"
-                      style={{ boxShadow: "0 3px 0 #0a0a0a" }}
+                      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
                     >
                       <Table className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
@@ -772,7 +778,7 @@ function Comparison() {
                       <div className="font-extrabold text-base text-foreground leading-tight">
                         Spreadsheets
                       </div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-0.5">
+                      <div className="text-[11px] font-bold text-foreground/50 mt-0.5">
                         DIY
                       </div>
                     </div>
@@ -794,7 +800,7 @@ function Comparison() {
                           className="w-8 h-8 rounded-lg border-2 border-black flex items-center justify-center shrink-0"
                           style={{
                             background: "var(--brand-yellow)",
-                            boxShadow: "0 2px 0 #0a0a0a",
+                            boxShadow: "0 2px 0 var(--brand-black)",
                           }}
                         >
                           <Icon className="h-4 w-4 text-foreground" strokeWidth={2.5} />
@@ -824,12 +830,12 @@ function Comparison() {
           <div className="brutal-card p-0 overflow-hidden">
             <div className="bg-brand-orange px-5 py-4 flex items-center justify-between">
               <div>
-                <div className="text-white font-extrabold text-lg leading-tight">Loopr</div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-white/80">
+                <div className="text-black font-extrabold text-lg leading-tight">Loopr</div>
+                <div className="text-[11px] font-bold text-white/80">
                   Focused CRM
                 </div>
               </div>
-              <span className="text-xs font-extrabold uppercase tracking-wider bg-white/20 text-white px-2.5 py-1 rounded-md border border-white/30">
+              <span className="text-xs font-extrabold bg-white/20 text-white px-2.5 py-1 rounded-md border border-white/30">
                 That is us
               </span>
             </div>
@@ -841,7 +847,7 @@ function Comparison() {
                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
                       <div
                         className="w-7 h-7 rounded-lg border-2 border-black flex items-center justify-center shrink-0"
-                        style={{ background: "var(--brand-yellow)", boxShadow: "0 2px 0 #0a0a0a" }}
+                        style={{ background: "var(--brand-yellow)", boxShadow: "0 2px 0 var(--brand-black)" }}
                       >
                         <Icon className="h-3.5 w-3.5 text-foreground" strokeWidth={2.5} />
                       </div>
@@ -859,7 +865,7 @@ function Comparison() {
             <div key={c.key} className="brutal-card p-0 overflow-hidden">
               <div className="bg-foreground/5 border-b-3 border-black px-5 py-4">
                 <div className="font-extrabold text-base text-foreground">{c.label}</div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-0.5">
+                <div className="text-[11px] font-bold text-foreground/50 mt-0.5">
                   {c.sub}
                 </div>
               </div>
@@ -951,10 +957,10 @@ function Pricing() {
             >
               {t.highlight && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 brutal-badge bg-black">
-                  ⭐ MOST POPULAR
+                  Most popular
                 </div>
               )}
-              <div className="text-xs font-extrabold uppercase tracking-wider opacity-80">
+              <div className="text-xs font-extrabold opacity-80">
                 {t.name}
               </div>
               <div className="mt-2 flex items-baseline gap-1">
@@ -1004,7 +1010,7 @@ function FAQ() {
     },
     {
       q: "Why no team plan?",
-      a: "Loopr is built for one person who runs their own outbound. We may add small-team features later  never enterprise.",
+      a: "Loopr is built for one person who runs their own outbound. We may add small-team features later, never enterprise.",
     },
   ];
   const [open, setOpen] = useState<number | null>(0);
@@ -1018,19 +1024,19 @@ function FAQ() {
             <div key={it.q} className="brutal-card overflow-hidden">
               <button
                 onClick={() => setOpen(isOpen ? null : i)}
-                className="w-full flex items-center justify-between px-6 py-5 text-left"
+                className="w-full flex items-center justify-between px-6 py-2 text-left"
                 aria-expanded={isOpen}
               >
                 <span className="font-extrabold text-foreground text-base">{it.q}</span>
                 <div
                   className={`w-8 h-8 bg-brand-yellow border-2 border-black rounded-lg flex items-center justify-center transition-transform ${isOpen ? "rotate-180" : ""}`}
-                  style={{ boxShadow: "0 2px 0 #0A0A0A" }}
+                  style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
                 >
                   <ChevronDown className="h-4 w-4 text-black" strokeWidth={3} />
                 </div>
               </button>
               <div
-                className={`grid transition-all duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                className={`grid transition-[opacity,transform] duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
               >
                 <div className="overflow-hidden">
                   <p className="px-6 pb-5 text-sm text-foreground/80 font-medium leading-relaxed border-t-2 border-black/10 pt-4">
@@ -1055,25 +1061,25 @@ function CTA() {
         {/* Sticker decorations hidden on very small screens so they don't overlap text */}
         <div
           aria-hidden
-          className="hidden xs:block absolute top-4 sm:top-6 left-4 sm:left-6 brutal-card-yellow px-2.5 py-1 text-[10px] sm:text-xs font-extrabold uppercase -rotate-6"
+          className="hidden xs:block absolute top-4 sm:top-6 left-4 sm:left-6 brutal-card-yellow px-2.5 py-1 text-[11px] sm:text-xs font-extrabold -rotate-6"
         >
-          🔥 Free tier
+          Free tier
         </div>
         <div
           aria-hidden
-          className="hidden xs:block absolute bottom-4 sm:bottom-6 right-4 sm:right-6 brutal-card-pink px-2.5 py-1 text-[10px] sm:text-xs font-extrabold uppercase rotate-[5deg]"
+          className="hidden xs:block absolute bottom-4 sm:bottom-6 right-4 sm:right-6 brutal-card-pink px-2.5 py-1 text-[11px] sm:text-xs font-extrabold rotate-[5deg]"
         >
-          ⚡ No card
+          No card
         </div>
         <h2 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
           Ready to track calmly?
         </h2>
         <p className="mt-3 sm:mt-4 text-base sm:text-lg font-bold opacity-90 max-w-xl mx-auto px-2">
-          Free for your first 50 leads. No credit card. No nags.
+          Free for your first 50 leads. Start with a CSV import.
         </p>
         <Link
           to="/auth"
-          className="mt-6 sm:mt-8 inline-flex items-center gap-2 brutal-btn-secondary px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base"
+          className="mt-6 sm:mt-8 inline-flex items-center gap-2 brutal-btn-secondary px-6 sm:px-8 py-2 text-sm sm:text-base"
         >
           Get started free <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
         </Link>
@@ -1132,13 +1138,13 @@ function Footer() {
             <LoopMark size={44} />
             <div className="leading-none">
               <div className="font-extrabold text-2xl text-foreground">Loopr</div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-foreground/70 mt-1">
+              <div className="text-[11px] font-bold text-foreground/70 mt-1">
                 Focused CRM
               </div>
             </div>
           </div>
           <p className="mt-4 text-sm font-semibold text-foreground/80 max-w-sm">
-            A focused CRM for solo founders running high-touch outbound. No bloat. No nags. Just
+            A focused CRM for solo founders running high-touch outbound. Just
             deals.
           </p>
           <div className="mt-4 flex items-center gap-3">
@@ -1156,7 +1162,7 @@ function Footer() {
                 href={href}
                 aria-label={label}
                 className="w-11 h-11 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center hover:translate-y-0.5 transition-transform"
-                style={{ boxShadow: "0 4px 0 #0A0A0A" }}
+                style={{ boxShadow: "0 4px 0 var(--brand-black)" }}
               >
                 <Icon className="h-4 w-4 text-black" strokeWidth={2.5} />
               </a>
@@ -1172,13 +1178,13 @@ function Footer() {
               <LoopMark size={48} />
               <div className="leading-none">
                 <div className="font-extrabold text-2xl text-foreground">Loopr</div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-foreground/70 mt-1">
+                <div className="text-[11px] font-bold text-foreground/70 mt-1">
                   Focused CRM
                 </div>
               </div>
             </div>
             <p className="mt-5 text-sm font-semibold text-foreground/80 max-w-xs">
-              A focused CRM for solo founders running high-touch outbound. No bloat. No nags. Just
+              A focused CRM for solo founders running high-touch outbound. Just
               deals.
             </p>
             <div className="mt-5 flex items-center gap-3">
@@ -1196,7 +1202,7 @@ function Footer() {
                   href={href}
                   aria-label={label}
                   className="w-10 h-10 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center hover:translate-y-0.5 transition-transform"
-                  style={{ boxShadow: "0 4px 0 #0A0A0A" }}
+                  style={{ boxShadow: "0 4px 0 var(--brand-black)" }}
                 >
                   <Icon className="h-4 w-4 text-black" strokeWidth={2.5} />
                 </a>
@@ -1206,7 +1212,7 @@ function Footer() {
 
           {cols.map((col) => (
             <div key={col.title}>
-              <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-foreground mb-3 sm:mb-4">
+              <div className="text-[11px] sm:text-xs font-extrabold text-foreground mb-3 sm:mb-4">
                 {col.title}
               </div>
               <ul className="space-y-2 sm:space-y-2.5">
@@ -1238,11 +1244,11 @@ function Footer() {
               <div key={label} className="flex items-center gap-2">
                 <div
                   className="w-7 h-7 bg-white border-2 border-black rounded-lg flex items-center justify-center shrink-0"
-                  style={{ boxShadow: "0 2px 0 #0A0A0A" }}
+                  style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
                 >
                   <Icon className="h-3.5 w-3.5 text-black" strokeWidth={2.5} />
                 </div>
-                <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-foreground/80 leading-tight">
+                <span className="text-[11px] sm:text-xs font-extrabold text-foreground/80 leading-tight">
                   {label}
                 </span>
               </div>
@@ -1303,7 +1309,7 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+      className={`transition-[opacity,transform] duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
       style={{ transitionDelay: `${delay}s` }}
     >
       {children}

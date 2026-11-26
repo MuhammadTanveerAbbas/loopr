@@ -64,7 +64,7 @@ function ChangelogPage() {
           <LoopMark size={40} />
           <div className="leading-none">
             <div className="font-extrabold text-xl text-foreground">Loopr</div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/70 mt-1">
+            <div className="text-[10px] font-bold text-foreground/70 mt-1">
               Changelog
             </div>
           </div>
@@ -74,7 +74,7 @@ function ChangelogPage() {
             <div key={entry.version} className="brutal-card p-8 md:p-10">
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
-                  <div className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
+                  <div className="text-xs font-bold text-foreground/50r">
                     {entry.date}
                   </div>
                   <h2 className="text-2xl font-extrabold text-foreground mt-1">{entry.title}</h2>

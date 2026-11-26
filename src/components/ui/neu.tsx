@@ -44,7 +44,7 @@ export const NeuButton = forwardRef<
     variant === "primary"
       ? "brutal-btn"
       : variant === "ghost"
-        ? "bg-transparent text-foreground hover:underline font-bold uppercase tracking-wide"
+        ? "bg-transparent text-foreground hover:underline font-bold"
         : "brutal-btn-secondary";
   return (
     <button
@@ -61,7 +61,7 @@ export const NeuInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInp
     <input
       ref={ref}
       className={cn(
-        "neu-input px-4 py-3 text-sm w-full placeholder:text-[rgba(10,10,10,0.5)] min-h-[44px]",
+        "neu-input px-4 py-3 text-sm w-full placeholder:text-placeholder-ink min-h-[44px]",
         className,
       )}
       {...rest}
@@ -77,7 +77,7 @@ export const NeuTextarea = forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "neu-input px-4 py-3 text-sm w-full placeholder:text-[rgba(10,10,10,0.5)] resize-none min-h-[44px]",
+      "neu-input px-4 py-3 text-sm w-full placeholder:text-placeholder-ink resize-none min-h-[44px]",
       className,
     )}
     {...rest}
@@ -108,15 +108,15 @@ export function NeuBadge({
   className,
 }: {
   children: React.ReactNode;
-  color?: "blue" | "green" | "amber" | "red" | "purple" | "muted";
+  color?: "orange" | "green" | "amber" | "red" | "pink" | "muted";
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    blue: "bg-[var(--brand-orange)] text-white",
+    orange: "bg-[var(--brand-orange)] text-black",
     green: "bg-[var(--success)] text-black",
     amber: "bg-[var(--brand-yellow)] text-black",
-    red: "bg-[var(--destructive)] text-white",
-    purple: "bg-[var(--brand-pink)] text-white",
+    red: "bg-[var(--destructive)] text-black",
+    pink: "bg-[var(--brand-pink)] text-black",
     muted: "bg-white text-black",
   };
   return (
@@ -126,7 +126,7 @@ export function NeuBadge({
         styles[color],
         className,
       )}
-      style={{ boxShadow: "0 3px 0 #0A0A0A" }}
+      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
     >
       {children}
     </span>

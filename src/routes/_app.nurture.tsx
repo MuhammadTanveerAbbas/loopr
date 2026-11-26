@@ -13,7 +13,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_app/nurture")({
   head: () => ({
     meta: [
-      { title: "Nurture  Loopr" },
+      { title: "Nurture | Loopr" },
       {
         name: "description",
         content:

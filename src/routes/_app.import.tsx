@@ -149,7 +149,7 @@ function ImportPage() {
 
         {preview.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+            <h3 className="text-xs font-semibold text-muted-foreground mb-2">
               Preview (first {preview.length} rows)
             </h3>
             <div className="neu-inset rounded-xl p-3 overflow-x-auto">
@@ -187,7 +187,7 @@ function ImportPage() {
 
         {result && (
           <div
-            className={`flex items-center gap-2 text-sm ${result.imported > 0 ? "text-green-600" : "text-muted-foreground"}`}
+            className={`flex items-center gap-2 text-sm ${result.imported > 0 ? "text-success" : "text-muted-foreground"}`}
           >
             {result.imported > 0 ? (
               <CheckCircle2 className="h-4 w-4" />
@@ -201,7 +201,7 @@ function ImportPage() {
       </NeuCard>
 
       <NeuCard className="rounded-2xl p-4">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+        <h3 className="text-xs font-semibold text-muted-foreground mb-2">
           CSV Format Example
         </h3>
         <pre className="text-xs text-muted-foreground bg-foreground/5 rounded-lg p-3 overflow-x-auto">

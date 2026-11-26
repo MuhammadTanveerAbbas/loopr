@@ -11,7 +11,7 @@ import type { AuditLog } from "@/lib/leads-api";
 export const Route = createFileRoute("/_app/activity")({
   head: () => ({
     meta: [
-      { title: "Activity  Loopr" },
+      { title: "Activity | Loopr" },
       {
         name: "description",
         content: "Recent AI activity and system audit events for your CRM pipeline.",
@@ -129,7 +129,7 @@ function ActivityPage() {
           <button
             key={t}
             onClick={() => setFilter(t)}
-            className={`text-xs font-extrabold uppercase px-4 py-2 rounded-xl border-2 border-black transition-all ${
+            className={`text-xs font-extrabold px-4 py-2 rounded-xl border-2 border-black transition-[opacity,transform] ${
               filter === t
                 ? "bg-foreground text-background"
                 : "bg-background text-foreground hover:bg-foreground/5"
@@ -151,7 +151,7 @@ function ActivityPage() {
                 style={{ animationDelay: `${i * 0.03}s` }}
               >
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-extrabold uppercase text-foreground">
+                  <span className="font-extrabold text-foreground">
                     {aiTypeLabels[log.type] || log.type}
                   </span>
                   <span className="text-muted-foreground">

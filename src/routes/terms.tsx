@@ -26,14 +26,14 @@ function TermsPage() {
           <LoopMark size={40} />
           <div className="leading-none">
             <div className="font-extrabold text-xl text-foreground">Loopr</div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/70 mt-1">
+            <div className="text-[10px] font-bold text-foreground/70 mt-1">
               Terms of Service
             </div>
           </div>
         </div>
         <div className="brutal-card p-8 md:p-10 space-y-6 text-foreground/80 text-sm font-medium leading-relaxed">
           <h1 className="text-3xl font-extrabold text-foreground">Terms of Service</h1>
-          <p className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
+          <p className="text-xs font-bold text-foreground/50r">
             Last updated: May 2026
           </p>
 
@@ -57,7 +57,7 @@ function TermsPage() {
           </Section>
 
           <Section title="Limitation of liability">
-            Loopr is provided "as is." We are not liable for any damages arising from your use of
+            Loopr is provided “as is.” We are not liable for any damages arising from your use of
             the service. Your sole remedy is to stop using the service.
           </Section>
 

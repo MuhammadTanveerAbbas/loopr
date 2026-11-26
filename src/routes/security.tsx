@@ -26,20 +26,20 @@ function SecurityPage() {
           <LoopMark size={40} />
           <div className="leading-none">
             <div className="font-extrabold text-xl text-foreground">Loopr</div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/70 mt-1">
+            <div className="text-[10px] font-bold text-foreground/70 mt-1">
               Security
             </div>
           </div>
         </div>
         <div className="brutal-card p-8 md:p-10 space-y-6 text-foreground/80 text-sm font-medium leading-relaxed">
           <h1 className="text-3xl font-extrabold text-foreground">Security</h1>
-          <p className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
+          <p className="text-xs font-bold text-foreground/50r">
             Last updated: May 2026
           </p>
 
           <Section title="Data encryption">
             All data in transit is encrypted via TLS 1.3. Data at rest is encrypted using AES-256
-            through Supabase's infrastructure.
+            through Supabase’s infrastructure.
           </Section>
 
           <Section title="Authentication">

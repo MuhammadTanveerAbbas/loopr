@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => ({ meta: [{ title: "Settings  Loopr" }] }),
+  head: () => ({ meta: [{ title: "Settings | Loopr" }] }),
   component: Settings,
 });
 
@@ -79,13 +79,13 @@ function Settings() {
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xs font-semibold text-muted-foregroundr">
             Name
           </label>
           <NeuInput value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xs font-semibold text-muted-foregroundr">
             Email
           </label>
           <div className="flex flex-wrap items-center gap-2">
@@ -95,7 +95,7 @@ function Settings() {
               className="mt-1.5 opacity-60 flex-1 min-w-[180px]"
             />
             {user?.email_confirmed_at ? (
-              <span className="mt-1.5 text-[11px] font-semibold text-green-600 whitespace-nowrap flex items-center gap-1">
+              <span className="mt-1.5 text-[11px] font-semibold text-success whitespace-nowrap flex items-center gap-1">
                 <CheckCircle2 className="h-3 w-3" /> Verified
               </span>
             ) : (
@@ -106,7 +106,7 @@ function Settings() {
           </div>
         </div>
         <div>
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xs font-semibold text-muted-foregroundr">
             Your ICP (Ideal Customer Profile)
           </label>
           <NeuTextarea
@@ -128,7 +128,7 @@ function Settings() {
             {busy ? "Saving..." : "Save changes"}
           </NeuButton>
           {saved && (
-            <span className="text-xs font-semibold text-green-600 animate-fade-up flex items-center gap-1">
+            <span className="text-xs font-semibold text-success animate-fade-up flex items-center gap-1">
               <CheckCircle2 className="h-3 w-3" /> Saved
             </span>
           )}

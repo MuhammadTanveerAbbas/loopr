@@ -23,7 +23,7 @@ import { supabase } from "@/integrations/supabase";
 export const Route = createFileRoute("/_app/trash")({
   head: () => ({
     meta: [
-      { title: "Trash  Loopr" },
+      { title: "Trash | Loopr" },
       {
         name: "description",
         content:

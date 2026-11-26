@@ -31,7 +31,7 @@ import { sanitizeErrorMessage } from "@/lib/error-service";
 import { ErrorFallback } from "@/components/ui/error-fallback";
 
 export const Route = createFileRoute("/_app/leads")({
-  head: () => ({ meta: [{ title: "Leads  Loopr" }] }),
+  head: () => ({ meta: [{ title: "Leads | Loopr" }] }),
   component: LeadsPage,
 });
 
@@ -298,7 +298,7 @@ function LeadsPage() {
                 <button
                   key={s}
                   onClick={() => bulkStageUpdate(s)}
-                  className="text-[11px] font-bold px-2.5 py-1 rounded-lg hover:bg-foreground/10 border-2 border-black/30 transition-all whitespace-nowrap"
+                  className="text-[11px] font-bold px-2.5 py-1 rounded-lg hover:bg-foreground/10 border-2 border-black/30 transition-[opacity,transform] whitespace-nowrap"
                 >
                   {s}
                 </button>
@@ -329,7 +329,7 @@ function LeadsPage() {
               return (
                 <div
                   key={l.id}
-                  className="bg-white border-2 border-black rounded-xl p-3 shadow-[0_3px_0_#0a0a0a] cursor-pointer"
+                  className="bg-white border-2 border-black rounded-xl p-3 shadow-hard-3 cursor-pointer"
                   onClick={() => setOpenLead(l)}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -372,7 +372,7 @@ function LeadsPage() {
           {/* Desktop table */}
           <table className="w-full text-sm hidden sm:table">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <tr className="text-[11px] text-muted-foreground">
                 <th className="w-8 px-1 py-2">
                   <input
                     type="checkbox"
@@ -398,7 +398,7 @@ function LeadsPage() {
                 return (
                   <tr
                     key={l.id}
-                    className="group cursor-pointer transition-all duration-100 hover:bg-foreground/[0.02]"
+                    className="group cursor-pointer transition-[opacity,transform] duration-100 hover:bg-foreground/[0.02]"
                     onClick={() => setOpenLead(l)}
                   >
                     <td className="px-1 py-2.5" onClick={(e) => e.stopPropagation()}>

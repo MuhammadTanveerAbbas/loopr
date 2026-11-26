@@ -82,7 +82,7 @@ export function OnboardingModal() {
               <LoopMark size={36} />
               <div className="leading-none">
                 <div className="font-extrabold text-base text-foreground">Loopr</div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-[10px] font-bold text-muted-foreground">
                   Focused CRM
                 </div>
               </div>
@@ -103,7 +103,7 @@ export function OnboardingModal() {
                   key={i}
                   type="button"
                   onClick={() => setStep(i)}
-                  className={`rounded-xl border-2 p-4 text-left transition-all duration-200 ${
+                  className={`rounded-xl border-2 p-4 text-left transition-[opacity,transform] duration-200 ${
                     isActive
                       ? "border-foreground bg-foreground/5 shadow-sm"
                       : isDone
@@ -148,7 +148,7 @@ export function OnboardingModal() {
                   type="button"
                   onClick={() => setStep(i)}
                   aria-label={`Go to step ${i + 1}`}
-                  className={`rounded-full transition-all duration-200 ${
+                  className={`rounded-full transition-[opacity,transform] duration-200 ${
                     i === step
                       ? "w-5 h-2 bg-foreground"
                       : "w-2 h-2 bg-foreground/20 hover:bg-foreground/40"

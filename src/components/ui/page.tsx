@@ -79,7 +79,7 @@ export function StatCard({
         <div
           className={cn(
             "text-[11px] mt-2 inline-flex items-center gap-1",
-            trend >= 0 ? "text-[oklch(0.4_0.12_152)]" : "text-destructive",
+            trend >= 0 ? "text-success-ink" : "text-destructive",
           )}
         >
           {trend >= 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}

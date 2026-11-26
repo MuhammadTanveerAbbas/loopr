@@ -54,7 +54,6 @@ function AuthPage() {
 
   const submit = async (data: AuthForm) => {
     setBusy(true);
-    console.log("[AUTH DEBUG] submit called, mode:", mode, "email:", data.email);
     try {
       if (mode === "reset") {
         const redirectOrigin = import.meta.env.VITE_PUBLIC_ORIGIN || window.location.origin;
@@ -96,7 +95,6 @@ function AuthPage() {
           email: data.email,
           password: data.password,
         });
-        console.log("[AUTH DEBUG] signInWithPassword result:", { error, session: signInData?.session, user: signInData?.user?.email });
         if (error) {
           if (error.message?.toLowerCase().includes("email not confirmed")) {
             toast.error(
@@ -116,16 +114,13 @@ function AuthPage() {
           return;
         }
         toast.success("Welcome back.");
-        console.log("[AUTH DEBUG] navigating to /dashboard");
         // Navigate immediately don't rely solely on the onAuthStateChange useEffect
         // which can miss the redirect if the effect already ran with stale state.
         nav({ to: "/dashboard" });
       }
     } catch (err) {
-      console.log("[AUTH DEBUG] caught error:", err);
       toast.error(sanitizeErrorMessage(err, "Authentication failed. Please try again."));
     } finally {
-      console.log("[AUTH DEBUG] finally, busy=false");
       setBusy(false);
     }
   };
@@ -149,22 +144,11 @@ function AuthPage() {
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      {/* Decorative orbs */}
-      <div
-        aria-hidden
-        className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-primary/10 blur-3xl animate-float"
-      />
-      <div
-        aria-hidden
-        className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[oklch(0.65_0.18_295)]/10 blur-3xl animate-float"
-        style={{ animationDelay: "2s" }}
-      />
-
       <Link to="/" className="flex items-center gap-3 mb-8 z-10 group">
         <LoopMark size={44} className="transition-transform group-hover:-rotate-6" />
         <div className="leading-none">
           <div className="font-extrabold text-xl text-foreground">Loopr</div>
-          <div className="text-[10px] font-bold uppercase tracking-wider text-foreground/70 mt-1">
+          <div className="text-[11px] font-bold text-foreground/70 mt-1">
             Focused CRM
           </div>
         </div>
@@ -198,14 +182,13 @@ function AuthPage() {
 
         <div className="my-5 flex items-center gap-3">
           <div className="flex-1 h-px bg-muted-foreground/15" />
-          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             or with email
           </span>
           <div className="flex-1 h-px bg-muted-foreground/15" />
         </div>
 
         <form onSubmit={handleSubmit(submit, (validationErrors) => {
-          console.log("[AUTH DEBUG] form validation failed:", validationErrors);
         })} className="flex flex-col gap-3">
           {mode === "signup" && (
             <div>
@@ -247,7 +230,7 @@ function AuthPage() {
                   type="button"
                   aria-label={showPw ? "Hide password" : "Show password"}
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -267,7 +250,7 @@ function AuthPage() {
                   setMode("reset");
                   reset();
                 }}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:text-foreground min-h-11 px-2"
               >
                 Forgot password?
               </button>
@@ -296,7 +279,7 @@ function AuthPage() {
             setMode(next);
             reset();
           }}
-          className="mt-6 text-sm text-muted-foreground hover:text-foreground w-full text-center"
+          className="mt-6 text-sm text-muted-foreground hover:text-foreground w-full text-center min-h-11"
         >
           {mode === "login"
             ? "No account? Create one"

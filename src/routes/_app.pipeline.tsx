@@ -206,13 +206,13 @@ function Pipeline() {
                   /* Collapsed pill */
                   <button
                     onClick={() => setCollapsed({ ...collapsed, [stage]: false })}
-                    className={`h-full w-12 rounded-2xl border-2 ${meta.border} ${meta.bg} flex flex-col items-center justify-center gap-2 transition-all hover:w-14 group shrink-0`}
-                    style={{ boxShadow: "0 4px 0 #0a0a0a" }}
+                    className={`h-full w-12 rounded-2xl border-2 ${meta.border} ${meta.bg} flex flex-col items-center justify-center gap-2 transition-[opacity,transform] hover:w-14 group shrink-0`}
+                    style={{ boxShadow: "0 4px 0 var(--brand-black)" }}
                   >
                     <span
                       className={`w-2.5 h-2.5 rounded-full ${meta.dot} border-2 border-black`}
                     />
-                    <span className="text-[9px] font-extrabold uppercase tracking-widest text-foreground/60 [writing-mode:vertical-rl] rotate-180">
+                    <span className="text-[9px] font-extrabold text-foreground/60 [writing-mode:vertical-rl] rotate-180">
                       {stage}
                     </span>
                     <span className="text-[10px] font-extrabold text-foreground/50">
@@ -223,12 +223,12 @@ function Pipeline() {
                 ) : (
                   /* Expanded column */
                   <div
-                    className={`flex flex-col h-full rounded-2xl border-2 ${meta.border} overflow-hidden transition-all`}
+                    className={`flex flex-col h-full rounded-2xl border-2 ${meta.border} overflow-hidden transition-[opacity,transform]`}
                     style={{
                       minWidth: 200,
                       width: 220,
                       flex: "0 0 220px",
-                      boxShadow: "0 4px 0 #0a0a0a",
+                      boxShadow: "0 4px 0 var(--brand-black)",
                       background: "var(--card)",
                     }}
                   >
@@ -239,7 +239,7 @@ function Pipeline() {
                           <span
                             className={`w-2.5 h-2.5 rounded-full ${meta.dot} border-2 border-black shrink-0`}
                           />
-                          <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
+                          <span className="text-xs font-extrabold text-foreground">
                             {stage}
                           </span>
                           <span className="bg-black/10 text-foreground text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-black/10">
@@ -353,9 +353,9 @@ const KanbanCard = memo(function KanbanCard({
       ref={setNodeRef}
       {...attributes}
       onClick={onClick}
-      className={`group relative bg-white rounded-xl border-2 border-black p-3 cursor-pointer select-none transition-all duration-150
+      className={`group relative bg-white rounded-xl border-2 border-black p-3 cursor-pointer select-none transition-[opacity,transform] duration-150
         ${isDragging ? "opacity-40 scale-95" : "hover:-translate-y-0.5"}
-        ${atRisk ? "border-destructive shadow-[0_4px_0_var(--destructive)]" : "shadow-[0_4px_0_#0a0a0a]"}
+        ${atRisk ? "border-destructive shadow-[0_4px_0_var(--destructive)]" : "shadow-hard-4"}
       `}
     >
       {/* Drag handle */}
@@ -402,7 +402,7 @@ const KanbanCard = memo(function KanbanCard({
       {/* Signal score bar */}
       <div className="mt-2.5">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-[9px] font-bold text-muted-foreground">
             Signal
           </span>
           <span className="text-[10px] font-extrabold" style={{ color: scoreBarColor }}>
@@ -411,7 +411,7 @@ const KanbanCard = memo(function KanbanCard({
         </div>
         <div className="h-1.5 rounded-full bg-foreground/10 border border-black/10 overflow-hidden">
           <div
-            className="h-full rounded-full transition-all duration-500"
+            className="h-full rounded-full transition-[opacity,transform] duration-500"
             style={{ width: `${scoreBarWidth}%`, background: scoreBarColor }}
           />
         </div>

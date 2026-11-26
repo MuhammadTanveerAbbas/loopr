@@ -46,12 +46,14 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       { name: "twitter:image", content: "https://loopr.app/og-image.png" },
       { name: "twitter:image:alt", content: "Loopr CRM for solo founders" },
       // Misc
-      { name: "theme-color", content: "#FFE14D" },
+      { name: "theme-color", content: "var(--brand-yellow)" },
       { name: "robots", content: "index, follow" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/Loopr.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "canonical", href: "https://loopr.app" },
     ],
   }),
@@ -101,7 +103,7 @@ function NotFound() {
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="brutal-card p-10 text-center max-w-md">
         <div className="text-7xl font-extrabold text-foreground">404</div>
-        <p className="mt-2 text-foreground/70">This page didn't make the pipeline.</p>
+        <p className="mt-2 text-foreground/70">This page didn’t make the pipeline.</p>
         <a href="/" className="brutal-btn inline-block mt-6 px-5 py-2.5 text-sm">
           Go home
         </a>
@@ -112,11 +114,11 @@ function NotFound() {
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="overflow-x-clip">
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="overflow-x-clip">
         {children}
         <Scripts />
       </body>

@@ -51,7 +51,7 @@ const sections = [
 function Tooltip({ label, shortcut }: { label: string; shortcut?: string }) {
   return (
     <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 z-50 opacity-0 group-hover/tip:opacity-100 transition-opacity duration-150">
-      <div className="bg-foreground text-background text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-black shadow-[0_3px_0_#0a0a0a] whitespace-nowrap">
+      <div className="bg-foreground text-background text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-black shadow-hard-3 whitespace-nowrap">
         {label}
         {shortcut && <span className="ml-2 text-background/50 text-[10px]">{shortcut}</span>}
       </div>
@@ -89,11 +89,11 @@ function SidebarNav({
         <Link
           to={to}
           onClick={onNav}
-          className={`relative flex items-center gap-2.5 rounded-xl text-sm font-bold transition-all duration-150
+          className={`relative flex items-center gap-2.5 rounded-xl text-sm font-bold transition-[opacity,transform] duration-150
             ${collapsed ? "justify-center px-0 py-2.5 w-full" : "px-3 py-2"}
             ${
               active
-                ? "bg-brand-yellow border-2 border-black shadow-[0_3px_0_#0a0a0a] text-foreground"
+                ? "bg-brand-yellow border-2 border-black shadow-hard-3 text-foreground"
                 : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06]"
             }`}
         >
@@ -117,7 +117,7 @@ function SidebarNav({
         {!collapsed && (
           <div className="leading-none">
             <div className="font-extrabold text-foreground text-sm tracking-tight">Loopr</div>
-            <div className="text-[8px] font-bold uppercase tracking-wider text-foreground/60 mt-0.5">
+            <div className="text-[8px] font-bold text-foreground/60 mt-0.5">
               CRM
             </div>
           </div>
@@ -129,7 +129,7 @@ function SidebarNav({
         {sections.map((section) => (
           <div key={section.label} className="space-y-1.5">
             {!collapsed ? (
-              <div className="px-3 pt-0.5 text-[10px] font-extrabold tracking-[0.12em] text-muted-foreground/70 uppercase select-none">
+              <div className="px-3 pt-0.5 text-[10px] font-extrabold text-muted-foreground/70 select-none">
                 {section.label}
               </div>
             ) : (
@@ -150,7 +150,7 @@ function SidebarNav({
             <button
               onClick={onCollapse}
               className={`flex items-center gap-2.5 w-full rounded-xl text-sm font-bold text-muted-foreground
-                hover:text-foreground hover:bg-foreground/[0.06] transition-all
+                hover:text-foreground hover:bg-foreground/[0.06] transition-[opacity,transform]
                 ${collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2"}`}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
@@ -173,7 +173,7 @@ function SidebarNav({
               nav({ to: "/auth" });
             }}
             className={`flex items-center gap-2.5 w-full rounded-xl text-sm font-bold text-muted-foreground
-              hover:text-destructive hover:bg-destructive/[0.06] transition-all
+              hover:text-destructive hover:bg-destructive/[0.06] transition-[opacity,transform]
               ${collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2"}`}
           >
             <LogOut className="h-4 w-4 shrink-0" strokeWidth={2} />
@@ -205,14 +205,14 @@ export function Sidebar({
         <div className="fixed inset-0 z-50 md:hidden flex">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-foreground/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-foreground/40"
             onClick={onMobileClose}
           />
 
           {/* Drawer panel slides in from left, full height, sits at top */}
           <div
             className="relative w-72 max-w-[85vw] h-full bg-background border-r-[3px] border-black flex flex-col animate-slide-in-left overflow-hidden"
-            style={{ boxShadow: "6px 0 0 #0a0a0a" }}
+            style={{ boxShadow: "6px 0 0 var(--brand-black)" }}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b-[2px] border-black/10 shrink-0">
@@ -220,14 +220,14 @@ export function Sidebar({
                 <LoopMark size={28} />
                 <div className="leading-none">
                   <div className="font-extrabold text-foreground text-sm tracking-tight">Loopr</div>
-                  <div className="text-[9px] font-bold uppercase tracking-widest text-foreground/45">
+                  <div className="text-[9px] font-bold text-foreground/45">
                     CRM · v1.0
                   </div>
                 </div>
               </div>
               <button
                 onClick={onMobileClose}
-                className="w-9 h-9 rounded-xl border-2 border-black bg-background shadow-[0_2px_0_#0a0a0a] flex items-center justify-center shrink-0"
+                className="w-9 h-9 rounded-xl border-2 border-black bg-background shadow-hard-2 flex items-center justify-center shrink-0"
                 aria-label="Close menu"
               >
                 <X className="h-4 w-4" />
@@ -238,7 +238,7 @@ export function Sidebar({
             <div className="flex-1 overflow-y-auto no-scrollbar px-3 py-4 space-y-5">
               {sections.map((section) => (
                 <div key={section.label}>
-                  <div className="px-2 mb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground/40 select-none">
+                  <div className="px-2 mb-2 text-[10px] font-extrabold text-foreground/40 select-none">
                     {section.label}
                   </div>
                   <div className="space-y-1">
@@ -251,10 +251,10 @@ export function Sidebar({
                           key={item.to}
                           to={item.to}
                           onClick={onMobileClose}
-                          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-[opacity,transform]
                             ${
                               active
-                                ? "bg-brand-yellow border-2 border-black shadow-[0_3px_0_#0a0a0a] text-foreground"
+                                ? "bg-brand-yellow border-2 border-black shadow-hard-3 text-foreground"
                                 : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06] border-2 border-transparent"
                             }`}
                         >
@@ -280,7 +280,7 @@ export function Sidebar({
                   nav({ to: "/auth" });
                   onMobileClose?.();
                 }}
-                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl border-2 border-black text-sm font-bold text-foreground bg-background shadow-[0_2px_0_#0a0a0a] hover:bg-foreground/5 transition-all"
+                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl border-2 border-black text-sm font-bold text-foreground bg-background shadow-hard-2 hover:bg-foreground/5 transition-[opacity,transform]"
               >
                 <LogOut className="h-4 w-4 shrink-0" strokeWidth={2} />
                 Sign out
@@ -292,7 +292,7 @@ export function Sidebar({
 
       {/* ── Desktop sidebar (unchanged) ── */}
       <aside
-        className={`hidden md:flex flex-col h-screen sticky top-0 p-4 bg-background border-r-[3px] border-black shrink-0 transition-all duration-300
+        className={`hidden md:flex flex-col h-screen sticky top-0 p-4 bg-background border-r-[3px] border-black shrink-0 transition-[opacity,transform] duration-300
           ${collapsed ? "w-[68px]" : "w-[248px]"}`}
       >
         <SidebarNav collapsed={collapsed} onCollapse={() => setCollapsed((v) => !v)} />

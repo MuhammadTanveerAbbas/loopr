@@ -50,7 +50,7 @@ export function Navbar({ onMobileMenuOpen }: { onMobileMenuOpen?: () => void }) 
         {/* Mobile hamburger - sits in navbar left corner */}
         <button
           onClick={onMobileMenuOpen}
-          className="md:hidden w-9 h-9 rounded-xl bg-background border-2 border-black shadow-[0_2px_0_#0a0a0a] flex items-center justify-center shrink-0 mr-2"
+          className="md:hidden w-9 h-9 rounded-xl bg-background border-2 border-black shadow-hard-2 flex items-center justify-center shrink-0 mr-2"
           aria-label="Open menu"
         >
           <Menu className="h-4 w-4" />
@@ -62,7 +62,7 @@ export function Navbar({ onMobileMenuOpen }: { onMobileMenuOpen?: () => void }) 
           {/* Search - hidden on mobile */}
           <button
             onClick={() => commandPaletteStore.setOpen(true)}
-            className="hidden sm:flex items-center gap-2 text-xs font-semibold text-muted-foreground bg-background border-2 border-black rounded-xl px-3 py-1.5 shadow-[0_2px_0_#0a0a0a] hover:shadow-none hover:translate-y-px transition-all"
+            className="hidden sm:flex items-center gap-2 text-xs font-semibold text-muted-foreground bg-background border-2 border-black rounded-xl px-3 py-1.5 shadow-hard-2 hover:shadow-none hover:translate-y-px transition-[opacity,transform]"
             aria-label="Search (Cmd+K)"
           >
             <Search className="h-3.5 w-3.5" />
@@ -76,7 +76,7 @@ export function Navbar({ onMobileMenuOpen }: { onMobileMenuOpen?: () => void }) 
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setDropdownOpen((v) => !v)}
-              className="flex items-center gap-2 border-2 border-black rounded-xl px-2 py-1.5 bg-background shadow-[0_2px_0_#0a0a0a] hover:shadow-none hover:translate-y-px transition-all"
+              className="flex items-center gap-2 border-2 border-black rounded-xl px-2 py-1.5 bg-background shadow-hard-2 hover:shadow-none hover:translate-y-px transition-[opacity,transform]"
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
             >
@@ -92,7 +92,7 @@ export function Navbar({ onMobileMenuOpen }: { onMobileMenuOpen?: () => void }) 
             </button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-background border-2 border-black rounded-2xl shadow-[0_6px_0_#0a0a0a] overflow-hidden z-50 animate-slide-up">
+              <div className="absolute right-0 top-full mt-2 w-56 bg-background border-2 border-black rounded-2xl shadow-hard-6 overflow-hidden z-50 animate-slide-up">
                 {/* User info header */}
                 <div className="flex items-center gap-3 px-4 py-3 border-b-2 border-black bg-brand-yellow/30">
                   <div className="w-8 h-8 rounded-full bg-brand-yellow border-2 border-black flex items-center justify-center text-sm font-extrabold shrink-0">

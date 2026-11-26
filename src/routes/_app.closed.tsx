@@ -152,7 +152,7 @@ function Closed() {
                         height: `${Math.max(h, 4)}%`,
                         background: "var(--success)",
                         borderRadius: "8px 8px 0 0",
-                        boxShadow: "0 3px 0 #0A0A0A",
+                        boxShadow: "0 3px 0 var(--brand-black)",
                         animationDelay: `${i * 0.08}s`,
                       }}
                     />
@@ -177,7 +177,7 @@ function Closed() {
               {won.map((l) => (
                 <div
                   key={l.id}
-                  className="bg-white border-2 border-black rounded-xl p-3 shadow-[0_3px_0_#0a0a0a]"
+                  className="bg-white border-2 border-black rounded-xl p-3 shadow-hard-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -201,7 +201,7 @@ function Closed() {
             <div className="overflow-x-auto neu-inset rounded-xl p-2 hidden sm:block">
               <table className="w-full text-sm min-w-[560px]">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="text-[11px] text-muted-foreground">
                     <th className="text-left px-3 py-2 font-semibold">Name</th>
                     <th className="text-left px-3 py-2 font-semibold">Company</th>
                     <th className="text-right px-3 py-2 font-semibold">Deal Value</th>

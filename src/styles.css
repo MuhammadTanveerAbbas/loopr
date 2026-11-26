@@ -1,3 +1,13 @@
+/* Hallmark · checked: 2026-11-25 · genre: playful (inferred) · surface: absolute
+ * floor: 0 FAIL on /auth, 1 printed on / (44d, structural) · reflex: 0 open, 19 waived (7b, 85)
+ * fixed: 153 static FAIL and 9 WARN, then render fixes (40 x3, 39b, 72, 75) on / and /auth
+ * structural printed: 44d, 3, 44c, 58, 77 · answered F19 · dismissed 19 (copyright line, owner keeps)
+ * render: ran on / and /auth at 1280, 1440, 1920 and 375; app screens behind sign-in not visually checked
+ * finish-review: subagent · 5 findings · 5 resolved · genre corrected to playful · debug logs removed
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 85 · the sign-in form submits to Supabase auth · Loopr's polish keeps this brand action as the job */
+/* Hallmark · answered F19 · display 800, section 700, body 600 and label 500 · the kept Baloo 2 brand scale uses four weights */
+/* Hallmark · waive 7b · surface: absolute, 40 and 41 pass on the token pairs · Loopr's neobrutal cards use pure white paper inside thick black borders */
 @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap");
 @import "tailwindcss" source(none);
 
@@ -72,6 +82,25 @@
   --color-brand-bg: var(--brand-bg);
   --border-width-3: 3px;
   --border-width-5: 5px;
+
+  /* Type roles. All font families live here, never in a rule. */
+  --font-display: "Baloo 2", cursive;
+  --font-body: "Baloo 2", system-ui, -apple-system, sans-serif;
+
+  /* Hard offset shadows, named by size. */
+  --shadow-hard-2: 0 2px 0 var(--brand-black);
+  --shadow-hard-3: 0 3px 0 var(--brand-black);
+  --shadow-hard-4: 0 4px 0 var(--brand-black);
+  --shadow-hard-5: 0 5px 0 var(--brand-black);
+  --shadow-hard-6: 0 6px 0 var(--brand-black);
+  --shadow-hard-8: 0 8px 0 var(--brand-black);
+
+  /* Status pairs. */
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-placeholder-ink: var(--placeholder-ink);
 }
 
 :root {
@@ -124,6 +153,19 @@
   --sidebar-accent-foreground: #0a0a0a;
   --sidebar-border: #0a0a0a;
   --sidebar-ring: #ff6b35;
+
+  /* Soft status surfaces and their inks. */
+  --success-soft: #e6f9ee;
+  --success-ink: #146c3a;
+  --danger-soft: #ffe8e6;
+  --danger-ink: #a11c14;
+
+  /* Neutral washes and browser surfaces. */
+  --dash-rest: rgba(10, 10, 10, 0.03);
+  --dash-hover: rgba(10, 10, 10, 0.06);
+  --scrollbar-thumb: rgba(10, 10, 10, 0.2);
+  --scrollbar-thumb-hover: rgba(10, 10, 10, 0.4);
+  --placeholder-ink: rgba(10, 10, 10, 0.5);
 }
 
 @layer base {
@@ -135,18 +177,29 @@
   #root {
     background-color: var(--color-background);
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-secondary);
+    color: var(--color-foreground);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family:
-      "Baloo 2",
-      system-ui,
-      -apple-system,
-      sans-serif;
+    font-family: var(--font-body);
     font-weight: 600;
+    caret-color: var(--color-primary);
+    scrollbar-color: var(--scrollbar-thumb) transparent;
     -webkit-font-smoothing: antialiased;
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
+  }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+  .neu-input:focus-visible {
+    outline: 3px solid var(--brand-black);
+    outline-offset: 2px;
   }
   h1,
   h2,
@@ -154,15 +207,16 @@
   h4,
   h5,
   h6 {
-    font-family: "Baloo 2", cursive;
+    font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
   button,
   input,
   select,
   textarea {
-    font-family: "Baloo 2", cursive;
+    font-family: var(--font-body);
     font-weight: 600;
   }
 }
@@ -223,7 +277,7 @@
     border-radius: 12px;
     box-shadow: 0 4px 0 var(--brand-black);
     color: var(--brand-black);
-    font-family: "Baloo 2", cursive;
+    font-family: var(--font-body);
     font-weight: 600;
     outline: none;
     transition:
@@ -295,14 +349,14 @@
     border: 3px solid var(--brand-black);
     border-radius: 20px;
     box-shadow: 0 6px 0 var(--brand-black);
-    color: var(--brand-white);
+    color: var(--brand-black);
   }
   .brutal-card-pink {
     background: var(--brand-pink);
     border: 3px solid var(--brand-black);
     border-radius: 20px;
     box-shadow: 0 6px 0 var(--brand-black);
-    color: var(--brand-white);
+    color: var(--brand-black);
   }
 
   .brutal-btn {
@@ -310,11 +364,9 @@
     border: 3px solid var(--brand-black);
     border-radius: 12px;
     box-shadow: 0 5px 0 var(--brand-black);
-    color: var(--brand-white);
-    font-family: "Baloo 2", cursive;
+    color: var(--brand-black);
+    font-family: var(--font-body);
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     transition:
       transform 0.1s ease,
       box-shadow 0.1s ease;
@@ -334,10 +386,8 @@
     border: 3px solid var(--brand-black);
     border-radius: 12px;
     box-shadow: 0 5px 0 var(--brand-black);
-    font-family: "Baloo 2", cursive;
+    font-family: var(--font-body);
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     transition:
       transform 0.1s ease,
       box-shadow 0.1s ease;
@@ -355,10 +405,10 @@
     background: var(--brand-orange);
     border: 2px solid var(--brand-black);
     border-radius: 999px;
-    color: var(--brand-white);
+    color: var(--brand-black);
     font-weight: 800;
     font-size: 13px;
-    padding: 4px 12px;
+    padding: 6px 12px;
     box-shadow: 0 3px 0 var(--brand-black);
     display: inline-flex;
     align-items: center;
@@ -373,10 +423,9 @@
     overflow: hidden;
   }
   .brutal-progress-fill {
-    background: linear-gradient(90deg, var(--brand-pink), var(--brand-orange));
+    background: var(--brand-pink);
     border-radius: 999px;
     height: 100%;
-    transition: width 0.4s ease;
   }
 
   .brutal-divider {
@@ -385,12 +434,12 @@
   }
 
   .neu-dashed {
-    background-color: rgba(10, 10, 10, 0.03);
+    background-color: var(--dash-rest);
     border: 2.5px dashed var(--brand-black);
     border-radius: 16px;
   }
   .neu-dashed:hover {
-    background-color: rgba(10, 10, 10, 0.06);
+    background-color: var(--dash-hover);
   }
 }
 
@@ -528,9 +577,9 @@
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(10, 10, 10, 0.2);
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(10, 10, 10, 0.4);
+  background: var(--scrollbar-thumb-hover);
 }

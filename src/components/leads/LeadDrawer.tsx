@@ -91,7 +91,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
-      <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-foreground/20" />
       <div
         className="relative w-full sm:max-w-md bg-background h-full overflow-y-auto p-4 sm:p-6 neu-raised-lg"
         onClick={(e) => e.stopPropagation()}
@@ -158,7 +158,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
 
         <div className="space-y-4">
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Deal Value
             </label>
             <NeuInput
@@ -176,7 +176,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Niche
             </label>
             <NeuInput
@@ -189,7 +189,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Source
             </label>
             <NeuSelect
@@ -214,7 +214,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Tags
             </label>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -230,7 +230,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
                         : [...current, tag];
                       update.mutate({ id: lead.id, patch: { tags: next }, userId: user!.id });
                     }}
-                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border-2 border-black transition-all ${
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border-2 border-black transition-[opacity,transform] ${
                       active
                         ? "bg-foreground text-background"
                         : "bg-background text-foreground hover:bg-foreground/5"
@@ -244,7 +244,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Notes
             </label>
             <NeuTextarea
@@ -259,12 +259,12 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+              <label className="text-[11px] text-muted-foreground font-semibold">
                 AI Email Draft
               </label>
               <NeuButton size="sm" onClick={generateDraft} disabled={draftBusy}>
                 <Sparkles className="h-3 w-3 mr-1 inline" />
-                {draftBusy ? "..." : "Draft"}
+                {draftBusy ? "…" : "Draft"}
               </NeuButton>
             </div>
             {draft && (
@@ -297,7 +297,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
             )}
             {savedDrafts.length > 0 && (
               <div className="mt-2">
-                <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+                <label className="text-[11px] text-muted-foreground font-semibold">
                   Saved drafts ({savedDrafts.length})
                 </label>
                 <div className="mt-1 space-y-1">
@@ -306,7 +306,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
                       key={d.id}
                       className="neu-inset-sm rounded-lg p-2 text-xs text-foreground whitespace-pre-wrap truncate"
                     >
-                      {d.body.slice(0, 100)}...
+                      {d.body.slice(0, 100)}…
                     </div>
                   ))}
                 </div>
@@ -315,7 +315,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 block">
+            <label className="text-[11px] text-muted-foreground font-semibold mb-2 block">
               Log a contact
             </label>
             <div className="flex gap-2 mb-2">
@@ -343,13 +343,13 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Stage History
             </label>
             <div className="space-y-1 mt-2">
               {historyLoading ? (
                 <p className="text-xs text-muted-foreground animate-pulse">
-                  Loading stage history...
+                  Loading stage history…
                 </p>
               ) : stageHistory.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No stage changes recorded.</p>
@@ -369,19 +369,19 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <label className="text-[11px] text-muted-foreground font-semibold">
               Timeline
             </label>
             <div className="space-y-2 mt-2">
               {touchesLoading ? (
-                <p className="text-xs text-muted-foreground animate-pulse">Loading timeline...</p>
+                <p className="text-xs text-muted-foreground animate-pulse">Loading timeline…</p>
               ) : touches.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No touches logged yet.</p>
               ) : (
                 touches.map((t) => (
                   <div key={t.id} className="neu-raised-sm rounded-xl px-3 py-2.5">
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                      <span className="font-semibold uppercase tracking-wider">
+                      <span className="font-semibold">
                         {t.type.replace("_", " ")}
                       </span>
                       <span>{new Date(t.touched_at).toLocaleDateString()}</span>
