@@ -34,6 +34,7 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Loopr CRM for solo founders" },
+      { property: "og:logo", content: "https://loopr-io.vercel.app/Loopr.png" },
       { property: "og:site_name", content: "Loopr" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
