@@ -23,8 +23,12 @@ import { Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard | Loopr" },
-      { name: "description", content: "Your CRM pipeline dashboard." },
+      { title: "Dashboard - Your Loopr CRM Pipeline and Daily Briefing" },
+      {
+        name: "description",
+        content:
+          "See your Loopr CRM pipeline at a glance: active leads, signal scores, reply rates, and a daily AI brief that tells you who to follow up with next.",
+      },
     ],
   }),
   component: Dashboard,

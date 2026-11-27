@@ -15,35 +15,35 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Loopr - A focused CRM that thinks with you" },
+      { title: "Loopr - A Focused CRM That Thinks With You for Solo Founders" },
       {
         name: "description",
         content:
-          "Loopr. Lightweight, AI-assisted pipeline tracker. Sheet, Kanban, and daily briefings built for high-touch outbound.",
+          "Loopr is a lightweight CRM for solo founders running high-touch outbound. Track deals in Sheet and Kanban views, get a daily AI brief, and skip the bloat.",
       },
       // OG
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://loopr.app" },
-      { property: "og:title", content: "Loopr - A focused CRM that thinks with you" },
+      { property: "og:url", content: "https://loopr-io.vercel.app" },
+      { property: "og:title", content: "Loopr - A Focused CRM That Thinks With You for Solo Founders" },
       {
         property: "og:description",
         content:
-          "Lightweight, AI-assisted pipeline tracker. Sheet, Kanban, and daily briefings built for solo founders running high-touch outbound.",
+          "A lightweight, AI-assisted pipeline tracker with Sheet, Kanban, and daily AI briefings for high-touch outbound.",
       },
-      { property: "og:image", content: "https://loopr.app/og-image.png" },
+      { property: "og:image", content: "https://loopr-io.vercel.app/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Loopr CRM for solo founders" },
       { property: "og:site_name", content: "Loopr" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Loopr - A focused CRM that thinks with you" },
+      { name: "twitter:title", content: "Loopr - A Focused CRM That Thinks With You for Solo Founders" },
       {
         name: "twitter:description",
         content:
-          "Lightweight, AI-assisted pipeline tracker. Sheet, Kanban, and daily briefings built for solo founders running high-touch outbound.",
+          "A lightweight, AI-assisted pipeline tracker with Sheet, Kanban, and daily AI briefings for high-touch outbound.",
       },
-      { name: "twitter:image", content: "https://loopr.app/og-image.png" },
+      { name: "twitter:image", content: "https://loopr-io.vercel.app/og-image.png" },
       { name: "twitter:image:alt", content: "Loopr CRM for solo founders" },
       // Misc
       { name: "theme-color", content: "var(--brand-yellow)" },
@@ -54,7 +54,7 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/Loopr.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
-      { rel: "canonical", href: "https://loopr.app" },
+      { rel: "canonical", href: "https://loopr-io.vercel.app" },
     ],
   }),
   errorComponent: ErrorBoundary,

@@ -43,17 +43,17 @@ import { LoopMark, BrandLockup } from "@/components/ui/logo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Loopr | A focused CRM that thinks with you" },
+      { title: "Loopr - A Focused CRM for Solo Founders Running Outbound" },
       {
         name: "description",
         content:
-          "A lightweight, AI-assisted pipeline tracker. Sheet, Kanban, and daily briefings built for high-touch outbound, not mass spam.",
+          "Loopr is a lightweight CRM for solo founders. Track leads in Sheet and Kanban views, get a daily AI brief, and run high-touch outbound without the bloat.",
       },
-      { property: "og:title", content: "Loopr | Focused CRM" },
+      { property: "og:title", content: "Loopr - A Focused CRM for Solo Founders Running Outbound" },
       {
         property: "og:description",
         content:
-          "Personal pipeline tracker with spreadsheet, Kanban, and an AI that thinks alongside you.",
+          "Track leads with Sheet and Kanban views, a daily AI brief, and signal scores. High-touch outbound without the bloat.",
       },
     ],
   }),
