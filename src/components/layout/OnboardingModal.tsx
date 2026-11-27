@@ -51,6 +51,7 @@ export function OnboardingModal() {
   const hasLeads = (data?.leads?.length ?? 0) > 0;
 
   useEffect(() => {
+    if (import.meta.env.VITE_AUTH_ENABLED === "false") return;
     const done = localStorage.getItem(ONBOARDING_KEY);
     if (!done && !hasLeads) {
       const timer = setTimeout(() => setOpen(true), 500);

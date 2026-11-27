@@ -83,7 +83,7 @@ function Landing() {
   const nav = useNavigate();
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && user && import.meta.env.VITE_AUTH_ENABLED !== "false") {
       nav({ to: "/dashboard" });
     }
   }, [user, loading, nav]);
@@ -107,23 +107,40 @@ function Landing() {
 /* ============================== HEADER ============================== */
 
 function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    openRef.current?.focus();
+  };
   const links = [
-    { href: "#features", label: "Features" },
-    { href: "#workflow", label: "Workflow" },
-    { href: "#pricing", label: "Pricing" },
-    { href: "#faq", label: "FAQ" },
+    { href: "#features", label: "Features", icon: Layout },
+    { href: "#workflow", label: "Workflow", icon: Workflow },
+    { href: "#pricing", label: "Pricing", icon: TrendingUp },
+    { href: "#faq", label: "FAQ", icon: ChevronDown },
   ];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <header className="sticky top-0 z-30 bg-brand-yellow border-b-3 border-black">
-      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
-        <BrandLockup size={42} />
-        <nav className="hidden md:flex items-center gap-7 text-sm font-bold">
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
+        <BrandLockup size={40} />
+        <nav className="hidden md:flex items-center gap-7 text-sm font-bold" aria-label="Main">
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="hover:underline underline-offset-4 decoration-[3px]"
+              className="text-foreground/80 hover:text-foreground hover:underline underline-offset-4 decoration-[3px] transition-colors"
             >
               {l.label}
             </a>
@@ -131,11 +148,81 @@ function Header() {
         </nav>
         <Link
           to="/auth"
-          className="brutal-btn px-3 sm:px-4 py-2 text-xs inline-flex items-center gap-2 min-h-11"
+          className="hidden md:inline-flex brutal-btn px-4 py-2 text-xs items-center gap-2 min-h-11"
         >
           Sign in <ArrowRight className="h-4 w-4" />
         </Link>
+        <button
+          type="button"
+          className="md:hidden w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl"
+          style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          aria-controls="landing-menu"
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu className="h-5 w-5" strokeWidth={2.5} />
+        </button>
       </div>
+
+      {menuOpen && (
+        <div className="md:hidden fixed inset-0 z-40">
+          <button
+            type="button"
+            className="absolute inset-0 w-full bg-black/50"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+          />
+          <aside
+            id="landing-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="absolute top-3 right-3 w-[min(17rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] bg-brand-yellow border-3 border-black rounded-2xl shadow-hard-6 flex flex-col animate-slide-up"
+          >
+            <div className="flex items-center justify-between h-14 px-3 border-b-3 border-black">
+              <BrandLockup size={36} />
+              <button
+                ref={closeRef}
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+                className="w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl"
+                style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+              >
+                <X className="h-5 w-5" strokeWidth={2.5} />
+              </button>
+            </div>
+            <nav className="flex-1 px-3 py-3 overflow-y-auto" aria-label="Mobile">
+              {links.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 text-sm font-extrabold text-foreground/80 border-b-2 border-black/10 last:border-0"
+                >
+                  <span
+                    className="w-9 h-9 flex items-center justify-center bg-brand-white border-2 border-black rounded-lg shrink-0"
+                    style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
+                  >
+                    <l.icon className="h-4 w-4" strokeWidth={2.5} />
+                  </span>
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+            <div className="p-4 border-t-3 border-black">
+              <Link
+                to="/auth"
+                onClick={() => setMenuOpen(false)}
+                className="brutal-btn w-full py-3 text-sm inline-flex items-center justify-center gap-2 min-h-11"
+              >
+                Sign in <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </aside>
+        </div>
+      )}
     </header>
   );
 }
@@ -144,188 +231,133 @@ function Header() {
 
 function Hero() {
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 sm:pb-20 text-center relative">
-      {/* Floating sticker decorations */}
-      <div
-        aria-hidden
-        className="hidden md:block absolute top-20 left-8 brutal-card-pink px-3 py-2 text-xs font-extrabold rotate-[-8deg] animate-float"
-      >
-        AI-powered
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 sm:pb-20 relative">
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="lg:col-span-5 animate-fade-up text-center lg:text-left">
+          <div
+            className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl font-extrabold text-sm select-none"
+            style={{
+              background: "var(--brand-orange)",
+              border: "2.5px solid var(--brand-black)",
+              boxShadow: "0 6px 0 var(--brand-black)",
+              color: "var(--brand-black)",
+            }}
+          >
+            <span
+              className="flex items-center justify-center w-6 h-6 rounded-lg shrink-0"
+              style={{
+                background: "rgba(0,0,0,0.18)",
+                border: "1.5px solid rgba(0,0,0,0.2)",
+                boxShadow: "0 2px 0 rgba(0,0,0,0.25)",
+              }}
+              aria-hidden
+            >
+              <Rocket className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+            </span>
+            Built for solo founders
+          </div>
+          <h1 className="mt-7 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.05]">
+            A focused CRM
+            <br />
+            <span
+              className="inline-block bg-brand-orange text-black px-5 py-4 -rotate-1 border-3 border-black mt-2"
+              style={{ boxShadow: "0 6px 0 var(--brand-black)" }}
+            >
+              that thinks with you.
+            </span>
+          </h1>
+          <p className="mt-7 text-base sm:text-lg font-bold text-foreground/80 max-w-xl mx-auto">
+            Sheet, Kanban, and a daily AI brief. Track high-touch outbound without the bloat, the
+            nags, or the mass spam.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
+            <Link
+              to="/auth"
+              className="brutal-btn px-7 py-3.5 text-sm inline-flex items-center justify-center gap-2 min-w-[9.5rem] sm:min-w-0"
+            >
+              Get started free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#features"
+              className="brutal-btn-secondary px-7 py-3.5 text-sm inline-flex items-center justify-center gap-2 min-w-[9.5rem] sm:min-w-0"
+            >
+              See how it works
+            </a>
+          </div>
+        </div>
+        <div className="lg:col-span-7 min-w-0">
+          <HeroPreview />
+        </div>
       </div>
-      <div
-        aria-hidden
-        className="hidden md:block absolute top-32 right-8 brutal-card-yellow px-3 py-2 text-xs font-extrabold rotate-6 animate-float"
-        style={{ animationDelay: "1.5s" }}
-      >
-        Built for solo
-      </div>
-
-      <div
-        className="mb-8 animate-fade-up inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl font-extrabold text-sm select-none"
-        style={{
-          background: "var(--brand-orange)",
-          border: "2.5px solid var(--brand-black)",
-          boxShadow: "0 6px 0 var(--brand-black)",
-          color: "var(--brand-black)",
-          textShadow: "0 1px 2px rgba(0,0,0,0.25)",
-        }}
-      >
-        <span
-          className="flex items-center justify-center w-6 h-6 rounded-lg shrink-0"
-          style={{
-            background: "rgba(0,0,0,0.18)",
-            border: "1.5px solid rgba(0,0,0,0.2)",
-            boxShadow: "0 2px 0 rgba(0,0,0,0.25)",
-          }}
-          aria-hidden
-        >
-          <Rocket className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-        </span>
-        Your pipeline, under control.
-      </div>
-      <h1
-        className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-foreground leading-[1.02] animate-fade-up"
-        style={{ animationDelay: "0.1s" }}
-      >
-        A really good notebook
-        <br />
-        <span
-          className="inline-block bg-brand-orange text-black px-6 py-5 -rotate-1 border-3 border-black mt-2"
-          style={{ boxShadow: "0 6px 0 var(--brand-black)" }}
-        >
-          that also thinks.
-        </span>
-      </h1>
-      <p
-        className="mt-8 text-lg md:text-xl font-bold text-foreground/80 max-w-2xl mx-auto animate-fade-up"
-        style={{ animationDelay: "0.2s" }}
-      >
-        Track every deal in a calm, focused interface. Spreadsheet, Kanban, and a daily AI briefing,
-        not bloat or mass spam.
-      </p>
-      <div
-        className="mt-10 flex flex-wrap justify-center gap-4 animate-fade-up"
-        style={{ animationDelay: "0.3s" }}
-      >
-        <Link to="/auth" className="brutal-btn px-7 py-3.5 text-sm inline-flex items-center gap-2">
-          Get started free <ArrowRight className="h-4 w-4" />
-        </Link>
-        <a
-          href="#features"
-          className="brutal-btn-secondary px-7 py-3.5 text-sm inline-flex items-center gap-2"
-        >
-          See how it works
-        </a>
-      </div>
-
-      <HeroPreview />
     </section>
   );
 }
 
 function HeroPreview() {
-  const { ref, visible } = useReveal<HTMLDivElement>();
+  const stats = [
+    {
+      label: "Pipeline value",
+      value: "$84,200",
+      trend: "Up 12% vs last month",
+      bg: "brutal-card-orange",
+      Icon: DollarSign,
+    },
+    {
+      label: "Active leads",
+      value: "47",
+      trend: "9 new this week",
+      bg: "brutal-card-yellow",
+      Icon: Users,
+    },
+    {
+      label: "Reply rate",
+      value: "68%",
+      trend: "5 pts vs last week",
+      bg: "brutal-card-pink",
+      Icon: MessageSquare,
+    },
+  ];
+
   return (
-    <div
-      ref={ref}
-      className={`mt-16 mx-auto max-w-4xl transition-[opacity,transform] duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
-    >
-      <div className="brutal-card p-6 md:p-8">
-        <div className="flex items-center gap-2 mb-5 pb-4 border-b-2 border-black">
-          <div className="w-3.5 h-3.5 rounded-full bg-destructive border-2 border-black" />
-          <div className="w-3.5 h-3.5 rounded-full bg-brand-yellow border-2 border-black" />
-          <div className="w-3.5 h-3.5 rounded-full bg-success border-2 border-black" />
-          <div className="ml-3 text-xs font-bold text-foreground/60">Example dashboard preview</div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
-          {[
-            {
-              label: "Pipeline value",
-              value: "$84,200",
-              trend: "Up 12% from last month",
-              trendUp: true,
-              bg: "brutal-card-orange",
-              sparkline: [30, 45, 38, 60, 52, 71, 65, 84],
-              Icon: DollarSign,
-            },
-            {
-              label: "Active leads",
-              value: "47",
-              trend: "9 new leads this week",
-              trendUp: true,
-              bg: "brutal-card-yellow",
-              sparkline: [20, 28, 25, 33, 38, 40, 44, 47],
-              Icon: Users,
-            },
-            {
-              label: "Reply rate",
-              value: "68%",
-              trend: "5 pts better than last week",
-              trendUp: true,
-              bg: "brutal-card-pink",
-              sparkline: [40, 52, 48, 55, 60, 58, 63, 68],
-              Icon: MessageSquare,
-            },
-          ].map((k, i) => {
-            const sparkMax = Math.max(...k.sparkline);
-            return (
-              <div
-                key={k.label}
-                className={`${k.bg} p-4 md:p-5 animate-fade-up flex flex-col gap-3`}
-                style={{ animationDelay: `${0.4 + i * 0.1}s` }}
-              >
-                {/* Header row */}
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-extrabold opacity-80">
-                    {k.label}
-                  </div>
-                  <span
-                    className="w-8 h-8 flex items-center justify-center rounded-xl border-2 border-black shrink-0"
-                    style={{
-                      background: "rgba(0,0,0,0.12)",
-                      boxShadow: "0 2px 0 rgba(0,0,0,0.22)",
-                    }}
-                  >
-                    <k.Icon className="h-4 w-4" strokeWidth={2.5} aria-hidden />
-                  </span>
-                </div>
-
-                {/* Value */}
-                <div className="text-3xl md:text-4xl font-extrabold leading-none tracking-tight">
-                  {k.value}
-                </div>
-
-                {/* Sparkline */}
-                <div className="flex items-end gap-0.5 h-8">
-                  {k.sparkline.map((v, si) => (
-                    <div
-                      key={si}
-                      className="flex-1 rounded-sm border border-black/20 animate-bar-grow"
-                      style={{
-                        height: `${(v / sparkMax) * 100}%`,
-                        background: "rgba(0,0,0,0.18)",
-                        animationDelay: `${0.5 + si * 0.04}s`,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Trend badge */}
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-black/20"
-                    style={{ background: "rgba(0,0,0,0.12)" }}
-                  >
-                    {k.trendUp ? "▲" : "▼"} {k.trend}
-                  </span>
-                </div>
+    <div>
+      <div className="pb-3 mb-4 border-b-2 border-black">
+        <span className="text-xs font-extrabold text-foreground/60">Today's pipeline</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        {stats.map((s) => (
+          <div key={s.label} className={`${s.bg} p-4 flex items-center gap-4 sm:block`}>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span
+                  className="w-7 h-7 flex items-center justify-center rounded-lg border-2 border-black shrink-0"
+                  style={{ background: "rgba(0,0,0,0.12)" }}
+                >
+                  <s.Icon className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+                </span>
+                <span className="text-[11px] font-extrabold opacity-80 leading-tight">
+                  {s.label}
+                </span>
               </div>
-            );
-          })}
+              <div className="mt-2 text-2xl sm:text-3xl font-extrabold leading-none tracking-tight tabular-nums">
+                {s.value}
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold opacity-80 shrink-0 sm:mt-3">
+              <TrendingUp className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden />
+              <span>{s.trend}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 brutal-card-yellow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-extrabold">Deals closed by month</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-bold text-foreground/60">
+            <span className="w-2.5 h-2.5 bg-brand-orange border border-black" aria-hidden />
+            This month
+          </span>
         </div>
-        <div className="mt-5 brutal-card-yellow p-5">
-          <MiniBars />
-        </div>
+        <MiniBars />
       </div>
     </div>
   );
@@ -335,18 +367,18 @@ function MiniBars() {
   const data = [40, 65, 50, 80, 70, 95, 85, 100, 75, 90, 110, 120];
   const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   const niceMax = Math.ceil(Math.max(...data) / 20) * 20;
+  const currentMonth = 10;
 
   return (
     <div>
-      <div className="relative h-36 flex items-end gap-1 px-1">
+      <div className="relative h-28 sm:h-32 flex items-end gap-1.5 px-1">
         {data.map((h, i) => (
           <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
             <div
-              className="w-full border-2 border-black animate-bar-grow"
+              className="w-full border-2 border-black"
               style={{
                 height: `${(h / niceMax) * 100}%`,
-                background: "linear-gradient(180deg, var(--brand-pink), var(--brand-orange))",
-                animationDelay: `${i * 0.05}s`,
+                background: i === currentMonth ? "var(--brand-orange)" : "var(--brand-pink)",
                 borderRadius: "6px 6px 0 0",
                 boxShadow: "0 3px 0 var(--brand-black)",
               }}
@@ -354,11 +386,11 @@ function MiniBars() {
           </div>
         ))}
       </div>
-      <div className="flex gap-1 mt-1.5 px-1">
+      <div className="flex gap-1.5 mt-1.5 px-1">
         {months.map((m, mi) => (
           <div
             key={`${m}-${mi}`}
-            className="flex-1 text-center text-[11px] font-extrabold text-foreground/70"
+            className="flex-1 text-center text-[10px] font-extrabold text-foreground/60 tabular-nums"
           >
             {m}
           </div>
@@ -410,7 +442,7 @@ function Features() {
     },
   ];
   return (
-    <section id="features" className="max-w-6xl mx-auto px-6 py-24">
+    <section id="features" className="max-w-6xl mx-auto px-6 py-14 sm:py-20 lg:py-24">
       <SectionHeader
         eyebrow="Features"
         title="Built for focus, not for everything"
@@ -450,7 +482,7 @@ function ChartShowcase() {
   const { ref, visible } = useReveal<HTMLDivElement>();
 
   return (
-    <section className="max-w-6xl mx-auto px-6 py-24">
+    <section className="max-w-6xl mx-auto px-6 py-14 sm:py-20 lg:py-24">
       <div className="grid md:grid-cols-2 gap-10 items-center">
         <div>
           <SectionHeader
@@ -612,7 +644,7 @@ function Workflow_() {
   ];
   const colors = ["brutal-card-yellow", "brutal-card-orange", "brutal-card-pink", "brutal-card"];
   return (
-    <section id="workflow" className="max-w-6xl mx-auto px-6 py-24">
+    <section id="workflow" className="max-w-6xl mx-auto px-6 py-14 sm:py-20 lg:py-24">
       <SectionHeader
         eyebrow="Workflow"
         title="From cold lead to closed deal"
@@ -706,7 +738,7 @@ function Comparison() {
   ];
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
       <SectionHeader
         eyebrow="Compare"
         title="Loopr vs the usual suspects"
@@ -943,7 +975,7 @@ function Pricing() {
     },
   ];
   return (
-    <section id="pricing" className="max-w-6xl mx-auto px-6 py-24">
+    <section id="pricing" className="max-w-6xl mx-auto px-6 py-14 sm:py-20 lg:py-24">
       <SectionHeader
         eyebrow="Pricing"
         title="Pay for what you use"
@@ -1015,7 +1047,7 @@ function FAQ() {
   ];
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="max-w-3xl mx-auto px-6 py-24">
+    <section id="faq" className="max-w-3xl mx-auto px-6 py-14 sm:py-20 lg:py-24">
       <SectionHeader eyebrow="FAQ" title="Questions, answered honestly" />
       <div className="mt-14 flex flex-col gap-4">
         {items.map((it, i) => {

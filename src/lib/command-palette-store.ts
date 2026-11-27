@@ -13,6 +13,9 @@ export const commandPaletteStore = {
   getSnapshot() {
     return isOpen;
   },
+  getServerSnapshot() {
+    return false;
+  },
   setOpen(value: boolean) {
     if (isOpen === value) return;
     isOpen = value;

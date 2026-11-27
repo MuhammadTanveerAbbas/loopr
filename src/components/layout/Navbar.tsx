@@ -76,13 +76,13 @@ export function Navbar({ onMobileMenuOpen }: { onMobileMenuOpen?: () => void }) 
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setDropdownOpen((v) => !v)}
-              className="flex items-center gap-2 border-2 border-black rounded-xl px-2 py-1.5 bg-background shadow-hard-2 hover:shadow-none hover:translate-y-px transition-[opacity,transform]"
+              className="flex items-center gap-2 border-2 border-black rounded-xl px-2 py-1.5 bg-background shadow-hard-2"
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
             >
-              <div className="w-7 h-7 rounded-full bg-brand-yellow border-2 border-black flex items-center justify-center text-[11px] font-extrabold shrink-0">
+              <span className="text-[11px] font-extrabold text-foreground shrink-0">
                 {avatarLetter}
-              </div>
+              </span>
               <span className="text-xs font-bold text-foreground hidden md:block max-w-[100px] truncate">
                 {displayName}
               </span>

@@ -34,7 +34,11 @@ const pages = [
 
 export function CommandPalette() {
   const [search, setSearch] = useState("");
-  const open = useSyncExternalStore(commandPaletteStore.subscribe, commandPaletteStore.getSnapshot);
+  const open = useSyncExternalStore(
+    commandPaletteStore.subscribe,
+    commandPaletteStore.getSnapshot,
+    commandPaletteStore.getServerSnapshot,
+  );
   const setOpen = useCallback((v: boolean) => commandPaletteStore.setOpen(v), []);
   const nav = useNavigate();
   const { data } = useLeads();

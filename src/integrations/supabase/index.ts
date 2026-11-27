@@ -506,6 +506,9 @@ function getSupabaseClient(): SupabaseClient {
     return (globalThis as Record<string, unknown>)[GLOBAL_KEY] as SupabaseClient;
   }
 
+  const demoMode =
+    typeof import.meta !== "undefined" && import.meta.env?.VITE_AUTH_ENABLED === "false";
+
   const SUPABASE_URL =
     (typeof import.meta !== "undefined" ? import.meta.env?.VITE_SUPABASE_URL : undefined) ||
     process.env.SUPABASE_URL;
@@ -520,7 +523,12 @@ function getSupabaseClient(): SupabaseClient {
     );
   }
 
-  const client = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  // Demo mode runs without a real project. Keep the URL syntactically valid so
+  // supabase-js does not throw during local UI work with placeholder credentials.
+  const clientUrl =
+    demoMode && !/^https?:\/\//.test(SUPABASE_URL) ? "https://demo.supabase.co" : SUPABASE_URL;
+
+  const client = createClient<Database>(clientUrl, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       storage: typeof window !== "undefined" ? localStorage : undefined,
       persistSession: true,
