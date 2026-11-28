@@ -36,8 +36,10 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       { property: "og:image:alt", content: "Loopr CRM for solo founders" },
       { property: "og:logo", content: "https://loopr-io.vercel.app/Loopr.png" },
       { property: "og:site_name", content: "Loopr" },
+      { property: "og:locale", content: "en_US" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@m_tanveerabbas" },
       { name: "twitter:title", content: "Loopr - A Focused CRM That Thinks With You for Solo Founders" },
       {
         name: "twitter:description",
@@ -47,14 +49,16 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       { name: "twitter:image", content: "https://loopr-io.vercel.app/og-image.png" },
       { name: "twitter:image:alt", content: "Loopr CRM for solo founders" },
       // Misc
-      { name: "theme-color", content: "var(--brand-yellow)" },
+      { name: "theme-color", content: "#ffe14d" },
       { name: "robots", content: "index, follow" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
       { rel: "icon", href: "/Loopr.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
       { rel: "canonical", href: "https://loopr-io.vercel.app" },
     ],
   }),

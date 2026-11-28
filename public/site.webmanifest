@@ -1,0 +1,16 @@
+{
+  "name": "Loopr - A Focused CRM for Solo Founders",
+  "short_name": "Loopr",
+  "description": "A lightweight CRM for solo founders running high-touch outbound.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffdf0",
+  "theme_color": "#ffe14d",
+  "icons": [
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

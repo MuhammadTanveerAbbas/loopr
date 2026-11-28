@@ -56,6 +56,52 @@ export const Route = createFileRoute("/")({
           "Track leads with Sheet and Kanban views, a daily AI brief, and signal scores. High-touch outbound without the bloat.",
       },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://loopr-io.vercel.app/#organization",
+              name: "Loopr",
+              url: "https://loopr-io.vercel.app",
+              logo: "https://loopr-io.vercel.app/Loopr.png",
+              sameAs: [
+                "https://x.com/m_tanveerabbas",
+                "https://github.com/muhammadtanveerabbas",
+                "https://linkedin.com/in/muhammadtanveerabbas",
+              ],
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://loopr-io.vercel.app/#website",
+              url: "https://loopr-io.vercel.app",
+              name: "Loopr",
+              publisher: { "@id": "https://loopr-io.vercel.app/#organization" },
+              inLanguage: "en-US",
+            },
+            {
+              "@type": "WebPage",
+              "@id": "https://loopr-io.vercel.app/#webpage",
+              url: "https://loopr-io.vercel.app",
+              name: "Loopr - A Focused CRM for Solo Founders Running Outbound",
+              description:
+                "Loopr is a lightweight CRM for solo founders. Track leads in Sheet and Kanban views, get a daily AI brief, and run high-touch outbound without the bloat.",
+              inLanguage: "en-US",
+              isPartOf: { "@id": "https://loopr-io.vercel.app/#website" },
+              primaryImageOfPage: {
+                "@type": "ImageObject",
+                url: "https://loopr-io.vercel.app/og-image.png",
+                width: 1200,
+                height: 630,
+              },
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: Landing,
 });
@@ -154,8 +200,7 @@ function Header() {
         </Link>
         <button
           type="button"
-          className="md:hidden w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl"
-          style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+          className="md:hidden w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl shadow-hard-3"
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="landing-menu"
@@ -187,8 +232,7 @@ function Header() {
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMenuOpen(false)}
-                className="w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl"
-                style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+                className="w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl shadow-hard-3"
               >
                 <X className="h-5 w-5" strokeWidth={2.5} />
               </button>
@@ -202,8 +246,7 @@ function Header() {
                   className="flex items-center gap-3 px-3 py-2.5 text-sm font-extrabold text-foreground/80 border-b-2 border-black/10 last:border-0"
                 >
                   <span
-                    className="w-9 h-9 flex items-center justify-center bg-brand-white border-2 border-black rounded-lg shrink-0"
-                    style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
+                    className="w-9 h-9 flex items-center justify-center bg-brand-white border-2 border-black rounded-lg shrink-0 shadow-hard-2"
                   >
                     <l.icon className="h-4 w-4" strokeWidth={2.5} />
                   </span>
@@ -260,8 +303,7 @@ function Hero() {
             A focused CRM
             <br />
             <span
-              className="inline-block bg-brand-orange text-black px-5 py-4 -rotate-1 border-3 border-black mt-2"
-              style={{ boxShadow: "0 6px 0 var(--brand-black)" }}
+              className="inline-block bg-brand-orange text-black px-5 py-4 -rotate-1 border-3 border-black mt-2 shadow-hard-6"
             >
               that thinks with you.
             </span>
@@ -500,8 +542,7 @@ function ChartShowcase() {
             ].map((t) => (
               <li key={t} className="flex items-start gap-3 text-foreground font-semibold">
                 <div
-                  className="w-6 h-6 mt-0.5 shrink-0 bg-success border-2 border-black rounded-full flex items-center justify-center"
-                  style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
+                  className="w-6 h-6 mt-0.5 shrink-0 bg-success border-2 border-black rounded-full flex items-center justify-center shadow-hard-2"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 text-black" strokeWidth={3} />
                 </div>
@@ -522,8 +563,7 @@ function ChartShowcase() {
               <div className="text-xl font-extrabold text-foreground">Example stages</div>
             </div>
             <div
-              className="w-10 h-10 bg-brand-orange border-[2.5px] border-black rounded-xl flex items-center justify-center shrink-0"
-              style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+              className="w-10 h-10 bg-brand-orange border-[2.5px] border-black rounded-xl flex items-center justify-center shrink-0 shadow-hard-3"
             >
               <BarChart3 className="h-5 w-5 text-white" strokeWidth={2.5} />
             </div>
@@ -663,8 +703,7 @@ function Workflow_() {
                 {i + 1}
               </div>
               <div
-                className="w-12 h-12 mb-4 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center"
-                style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+                className="w-12 h-12 mb-4 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center shadow-hard-3"
               >
                 <s.icon className="h-5 w-5 text-black" strokeWidth={2.5} />
               </div>
@@ -709,17 +748,15 @@ function Comparison() {
     if (typeof v === "boolean") {
       return v ? (
         <div
-          className={`mx-auto w-8 h-8 ${accent ? "bg-success" : "bg-white"} border-[2.5px] border-black rounded-lg flex items-center justify-center`}
-          style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+          className={`mx-auto w-8 h-8 ${accent ? "bg-success" : "bg-white"} border-[2.5px] border-black rounded-lg flex items-center justify-center shadow-hard-3`}
         >
-          <CheckCircle2 className="h-4 w-4 text-black" strokeWidth={3} />
+          <CheckGlyph className="h-4 w-4 text-black" />
         </div>
       ) : (
         <div
-          className="mx-auto w-8 h-8 bg-white border-[2.5px] border-black rounded-lg flex items-center justify-center"
-          style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+          className="mx-auto w-8 h-8 bg-white border-[2.5px] border-black rounded-lg flex items-center justify-center shadow-hard-3"
         >
-          <X className="h-4 w-4 text-black" strokeWidth={3} />
+          <CrossGlyph className="h-4 w-4 text-black" />
         </div>
       );
     }
@@ -753,8 +790,7 @@ function Comparison() {
                 <th className="text-left px-5 py-6 text-xs font-extrabold text-foreground/60 w-[25%]">
                   <div className="flex flex-col items-start gap-2">
                     <div
-                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white"
-                      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3"
                     >
                       <LayoutList className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
@@ -783,8 +819,7 @@ function Comparison() {
                 <th className="px-5 py-6 w-[25%]">
                   <div className="flex flex-col items-center gap-2">
                     <div
-                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white"
-                      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3"
                     >
                       <Building2 className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
@@ -801,8 +836,7 @@ function Comparison() {
                 <th className="px-5 py-6 border-l-3 border-black w-[25%]">
                   <div className="flex flex-col items-center gap-2">
                     <div
-                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white"
-                      style={{ boxShadow: "0 3px 0 var(--brand-black)" }}
+                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3"
                     >
                       <Table className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
@@ -878,8 +912,8 @@ function Comparison() {
                   <div key={r.label} className="flex items-center justify-between px-4 py-3 gap-3">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
                       <div
-                        className="w-7 h-7 rounded-lg border-2 border-black flex items-center justify-center shrink-0"
-                        style={{ background: "var(--brand-yellow)", boxShadow: "0 2px 0 var(--brand-black)" }}
+                        className="w-7 h-7 rounded-lg border-2 border-black flex items-center justify-center shrink-0 shadow-hard-2"
+                        style={{ background: "var(--brand-yellow)" }}
                       >
                         <Icon className="h-3.5 w-3.5 text-foreground" strokeWidth={2.5} />
                       </div>
@@ -1061,8 +1095,7 @@ function FAQ() {
               >
                 <span className="font-extrabold text-foreground text-base">{it.q}</span>
                 <div
-                  className={`w-8 h-8 bg-brand-yellow border-2 border-black rounded-lg flex items-center justify-center transition-transform ${isOpen ? "rotate-180" : ""}`}
-                  style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
+                  className={`w-8 h-8 bg-brand-yellow border-2 border-black rounded-lg flex items-center justify-center transition-transform ${isOpen ? "rotate-180" : ""} shadow-hard-2`}
                 >
                   <ChevronDown className="h-4 w-4 text-black" strokeWidth={3} />
                 </div>
@@ -1193,8 +1226,7 @@ function Footer() {
                 key={label}
                 href={href}
                 aria-label={label}
-                className="w-11 h-11 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center hover:translate-y-0.5 transition-transform"
-                style={{ boxShadow: "0 4px 0 var(--brand-black)" }}
+                className="w-11 h-11 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center hover:translate-y-0.5 transition-transform shadow-hard-4"
               >
                 <Icon className="h-4 w-4 text-black" strokeWidth={2.5} />
               </a>
@@ -1233,8 +1265,7 @@ function Footer() {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="w-10 h-10 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center hover:translate-y-0.5 transition-transform"
-                  style={{ boxShadow: "0 4px 0 var(--brand-black)" }}
+                  className="w-10 h-10 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center hover:translate-y-0.5 transition-transform shadow-hard-4"
                 >
                   <Icon className="h-4 w-4 text-black" strokeWidth={2.5} />
                 </a>
@@ -1275,8 +1306,7 @@ function Footer() {
             {highlights.map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-2">
                 <div
-                  className="w-7 h-7 bg-white border-2 border-black rounded-lg flex items-center justify-center shrink-0"
-                  style={{ boxShadow: "0 2px 0 var(--brand-black)" }}
+                  className="w-7 h-7 bg-white border-2 border-black rounded-lg flex items-center justify-center shrink-0 shadow-hard-2"
                 >
                   <Icon className="h-3.5 w-3.5 text-black" strokeWidth={2.5} />
                 </div>
@@ -1313,6 +1343,45 @@ function Footer() {
 }
 
 /* ============================== HELPERS ============================== */
+
+/* The comparison grid renders these marks dozens of times. These two
+   compact SVGs match lucide's CircleCheck and X at stroke width 3, without
+   repeating the full icon wrapper in the server-rendered HTML. */
+function CheckGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+function CrossGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
 
 function SectionHeader({
   eyebrow,
