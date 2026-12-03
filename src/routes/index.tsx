@@ -309,7 +309,7 @@ function Hero() {
             </span>
           </h1>
           <p className="mt-7 text-base sm:text-lg font-bold text-foreground/80 max-w-xl mx-auto">
-            Sheet, Kanban, and a daily AI brief. Track high-touch outbound without the bloat, the
+            Sheet, Kanban, and AI brief. Track high-touch outbound without the bloat, the
             nags, or the mass spam.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
