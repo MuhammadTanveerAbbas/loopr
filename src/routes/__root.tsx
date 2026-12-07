@@ -24,7 +24,10 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       // OG
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://loopr-io.vercel.app" },
-      { property: "og:title", content: "Loopr - A Focused CRM That Thinks With You for Solo Founders" },
+      {
+        property: "og:title",
+        content: "Loopr - A Focused CRM That Thinks With You for Solo Founders",
+      },
       {
         property: "og:description",
         content:
@@ -40,7 +43,10 @@ export const Route = createRootRouteWithContext<RouterCtx>()({
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@m_tanveerabbas" },
-      { name: "twitter:title", content: "Loopr - A Focused CRM That Thinks With You for Solo Founders" },
+      {
+        name: "twitter:title",
+        content: "Loopr - A Focused CRM That Thinks With You for Solo Founders",
+      },
       {
         name: "twitter:description",
         content:

@@ -26,16 +26,12 @@ function TermsPage() {
           <LoopMark size={40} />
           <div className="leading-none">
             <div className="font-extrabold text-xl text-foreground">Loopr</div>
-            <div className="text-[10px] font-bold text-foreground/70 mt-1">
-              Terms of Service
-            </div>
+            <div className="text-[10px] font-bold text-foreground/70 mt-1">Terms of Service</div>
           </div>
         </div>
         <div className="brutal-card p-8 md:p-10 space-y-6 text-foreground/80 text-sm font-medium leading-relaxed">
           <h1 className="text-3xl font-extrabold text-foreground">Terms of Service</h1>
-          <p className="text-xs font-bold text-foreground/50r">
-            Last updated: May 2026
-          </p>
+          <p className="text-xs font-bold text-foreground/50r">Last updated: May 2026</p>
 
           <Section title="Acceptance">
             By using Loopr, you agree to these terms. If you do not agree, do not use the service.

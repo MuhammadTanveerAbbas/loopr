@@ -40,6 +40,8 @@ import {
 } from "lucide-react";
 import { LoopMark, BrandLockup } from "@/components/ui/logo";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -135,7 +137,7 @@ function Landing() {
   }, [user, loading, nav]);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-background">
+    <main className="min-h-screen overflow-x-clip bg-background">
       <Header />
       <Hero />
       <Features />
@@ -156,6 +158,7 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
   const closeMenu = () => {
     setMenuOpen(false);
     openRef.current?.focus();
@@ -171,7 +174,29 @@ function Header() {
     if (!menuOpen) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeMenu();
+      if (e.key === "Escape") {
+        closeMenu();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const menu = menuRef.current;
+      if (!menu) return;
+      const focusable = Array.from(
+        menu.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -216,9 +241,10 @@ function Header() {
             type="button"
             className="absolute inset-0 w-full bg-black/50"
             aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
           />
           <aside
+            ref={menuRef}
             id="landing-menu"
             role="dialog"
             aria-modal="true"
@@ -231,7 +257,7 @@ function Header() {
                 ref={closeRef}
                 type="button"
                 aria-label="Close menu"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 className="w-11 h-11 flex items-center justify-center bg-brand-white border-[2.5px] border-black rounded-xl shadow-hard-3"
               >
                 <X className="h-5 w-5" strokeWidth={2.5} />
@@ -242,12 +268,10 @@ function Header() {
                 <a
                   key={l.href}
                   href={l.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMenu}
                   className="flex items-center gap-3 px-3 py-2.5 text-sm font-extrabold text-foreground/80 border-b-2 border-black/10 last:border-0"
                 >
-                  <span
-                    className="w-9 h-9 flex items-center justify-center bg-brand-white border-2 border-black rounded-lg shrink-0 shadow-hard-2"
-                  >
+                  <span className="w-9 h-9 flex items-center justify-center bg-brand-white border-2 border-black rounded-lg shrink-0 shadow-hard-2">
                     <l.icon className="h-4 w-4" strokeWidth={2.5} />
                   </span>
                   {l.label}
@@ -257,7 +281,7 @@ function Header() {
             <div className="p-4 border-t-3 border-black">
               <Link
                 to="/auth"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 className="brutal-btn w-full py-3 text-sm inline-flex items-center justify-center gap-2 min-h-11"
               >
                 Sign in <ArrowRight className="h-4 w-4" />
@@ -302,15 +326,12 @@ function Hero() {
           <h1 className="mt-7 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.05]">
             A focused CRM
             <br />
-            <span
-              className="inline-block bg-brand-orange text-black px-5 py-4 -rotate-1 border-3 border-black mt-2 shadow-hard-6"
-            >
+            <span className="inline-block bg-brand-orange text-black px-5 py-4 -rotate-1 border-3 border-black mt-2 shadow-hard-6">
               that thinks with you.
             </span>
           </h1>
           <p className="mt-7 text-base sm:text-lg font-bold text-foreground/80 max-w-xl mx-auto">
-            Sheet, Kanban, and AI brief. Track high-touch outbound without the bloat, the
-            nags, or the mass spam.
+            Sheet, Kanban, and AI brief. Track high-touch outbound without bloat or mass spam.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
             <Link
@@ -409,7 +430,7 @@ function MiniBars() {
   const data = [40, 65, 50, 80, 70, 95, 85, 100, 75, 90, 110, 120];
   const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   const niceMax = Math.ceil(Math.max(...data) / 20) * 20;
-  const currentMonth = 10;
+  const currentMonth = new Date().getMonth();
 
   return (
     <div>
@@ -541,9 +562,7 @@ function ChartShowcase() {
               "At-risk alerts when leads go quiet",
             ].map((t) => (
               <li key={t} className="flex items-start gap-3 text-foreground font-semibold">
-                <div
-                  className="w-6 h-6 mt-0.5 shrink-0 bg-success border-2 border-black rounded-full flex items-center justify-center shadow-hard-2"
-                >
+                <div className="w-6 h-6 mt-0.5 shrink-0 bg-success border-2 border-black rounded-full flex items-center justify-center shadow-hard-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-black" strokeWidth={3} />
                 </div>
                 <span>{t}</span>
@@ -557,14 +576,10 @@ function ChartShowcase() {
         >
           <div className="flex items-center justify-between mb-5">
             <div>
-              <div className="text-xs font-extrabold text-foreground/60">
-                Pipeline by stage
-              </div>
+              <div className="text-xs font-extrabold text-foreground/60">Pipeline by stage</div>
               <div className="text-xl font-extrabold text-foreground">Example stages</div>
             </div>
-            <div
-              className="w-10 h-10 bg-brand-orange border-[2.5px] border-black rounded-xl flex items-center justify-center shrink-0 shadow-hard-3"
-            >
+            <div className="w-10 h-10 bg-brand-orange border-[2.5px] border-black rounded-xl flex items-center justify-center shrink-0 shadow-hard-3">
               <BarChart3 className="h-5 w-5 text-white" strokeWidth={2.5} />
             </div>
           </div>
@@ -653,9 +668,7 @@ function Donut({ label, value, sample }: { label: string; value: number; sample?
         <div className="text-base sm:text-lg font-extrabold text-black leading-none">
           {sample ? "-" : `${value}%`}
         </div>
-        <div className="text-[11px] font-bold text-black/70 mt-1 truncate">
-          {label}
-        </div>
+        <div className="text-[11px] font-bold text-black/70 mt-1 truncate">{label}</div>
       </div>
     </div>
   );
@@ -702,9 +715,7 @@ function Workflow_() {
               >
                 {i + 1}
               </div>
-              <div
-                className="w-12 h-12 mb-4 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center shadow-hard-3"
-              >
+              <div className="w-12 h-12 mb-4 bg-white border-[2.5px] border-black rounded-xl flex items-center justify-center shadow-hard-3">
                 <s.icon className="h-5 w-5 text-black" strokeWidth={2.5} />
               </div>
               <h3 className="font-extrabold text-lg">{s.title}</h3>
@@ -746,18 +757,21 @@ function Comparison() {
 
   const Cell = ({ v, accent }: { v: boolean | string; accent?: boolean }) => {
     if (typeof v === "boolean") {
-      return v ? (
-        <div
-          className={`mx-auto w-8 h-8 ${accent ? "bg-success" : "bg-white"} border-[2.5px] border-black rounded-lg flex items-center justify-center shadow-hard-3`}
-        >
-          <CheckGlyph className="h-4 w-4 text-black" />
-        </div>
-      ) : (
-        <div
-          className="mx-auto w-8 h-8 bg-white border-[2.5px] border-black rounded-lg flex items-center justify-center shadow-hard-3"
-        >
-          <CrossGlyph className="h-4 w-4 text-black" />
-        </div>
+      return (
+        <>
+          <span className="sr-only">{v ? "Yes" : "No"}</span>
+          {v ? (
+            <div
+              className={`mx-auto w-8 h-8 ${accent ? "bg-success" : "bg-white"} border-[2.5px] border-black rounded-lg flex items-center justify-center shadow-hard-3`}
+            >
+              <CheckGlyph className="h-4 w-4 text-black" />
+            </div>
+          ) : (
+            <div className="mx-auto w-8 h-8 bg-white border-[2.5px] border-black rounded-lg flex items-center justify-center shadow-hard-3">
+              <CrossGlyph className="h-4 w-4 text-black" />
+            </div>
+          )}
+        </>
       );
     }
     return (
@@ -789,9 +803,7 @@ function Comparison() {
               <tr className="border-b-3 border-black">
                 <th className="text-left px-5 py-6 text-xs font-extrabold text-foreground/60 w-[25%]">
                   <div className="flex flex-col items-start gap-2">
-                    <div
-                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3"
-                    >
+                    <div className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3">
                       <LayoutList className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
                     <span>Feature</span>
@@ -810,43 +822,33 @@ function Comparison() {
                     </div>
                     <div>
                       <div className="text-black font-extrabold text-base leading-tight">Loopr</div>
-                      <div className="text-[11px] font-bold text-white/75 mt-0.5">
-                        Focused CRM
-                      </div>
+                      <div className="text-[11px] font-bold text-white/75 mt-0.5">Focused CRM</div>
                     </div>
                   </div>
                 </th>
                 <th className="px-5 py-6 w-[25%]">
                   <div className="flex flex-col items-center gap-2">
-                    <div
-                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3"
-                    >
+                    <div className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3">
                       <Building2 className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
                     <div>
                       <div className="font-extrabold text-base text-foreground leading-tight">
                         HubSpot
                       </div>
-                      <div className="text-[11px] font-bold text-foreground/50 mt-0.5">
-                        Big CRM
-                      </div>
+                      <div className="text-[11px] font-bold text-foreground/50 mt-0.5">Big CRM</div>
                     </div>
                   </div>
                 </th>
                 <th className="px-5 py-6 border-l-3 border-black w-[25%]">
                   <div className="flex flex-col items-center gap-2">
-                    <div
-                      className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3"
-                    >
+                    <div className="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center bg-white shadow-hard-3">
                       <Table className="h-5 w-5 text-foreground" strokeWidth={2} />
                     </div>
                     <div>
                       <div className="font-extrabold text-base text-foreground leading-tight">
                         Spreadsheets
                       </div>
-                      <div className="text-[11px] font-bold text-foreground/50 mt-0.5">
-                        DIY
-                      </div>
+                      <div className="text-[11px] font-bold text-foreground/50 mt-0.5">DIY</div>
                     </div>
                   </div>
                 </th>
@@ -897,9 +899,7 @@ function Comparison() {
             <div className="bg-brand-orange px-5 py-4 flex items-center justify-between">
               <div>
                 <div className="text-black font-extrabold text-lg leading-tight">Loopr</div>
-                <div className="text-[11px] font-bold text-white/80">
-                  Focused CRM
-                </div>
+                <div className="text-[11px] font-bold text-white/80">Focused CRM</div>
               </div>
               <span className="text-xs font-extrabold bg-white/20 text-white px-2.5 py-1 rounded-md border border-white/30">
                 That is us
@@ -931,9 +931,7 @@ function Comparison() {
             <div key={c.key} className="brutal-card p-0 overflow-hidden">
               <div className="bg-foreground/5 border-b-3 border-black px-5 py-4">
                 <div className="font-extrabold text-base text-foreground">{c.label}</div>
-                <div className="text-[11px] font-bold text-foreground/50 mt-0.5">
-                  {c.sub}
-                </div>
+                <div className="text-[11px] font-bold text-foreground/50 mt-0.5">{c.sub}</div>
               </div>
               <div className="divide-y divide-black/10">
                 {rows.map((r) => {
@@ -1026,9 +1024,7 @@ function Pricing() {
                   Most popular
                 </div>
               )}
-              <div className="text-xs font-extrabold opacity-80">
-                {t.name}
-              </div>
+              <div className="text-xs font-extrabold opacity-80">{t.name}</div>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="text-5xl font-extrabold">{t.price}</span>
                 <span className="text-sm font-bold opacity-80">{t.period}</span>
@@ -1086,12 +1082,14 @@ function FAQ() {
       <div className="mt-14 flex flex-col gap-4">
         {items.map((it, i) => {
           const isOpen = open === i;
+          const panelId = `faq-panel-${i}`;
           return (
             <div key={it.q} className="brutal-card overflow-hidden">
               <button
                 onClick={() => setOpen(isOpen ? null : i)}
                 className="w-full flex items-center justify-between px-6 py-2 text-left"
                 aria-expanded={isOpen}
+                aria-controls={panelId}
               >
                 <span className="font-extrabold text-foreground text-base">{it.q}</span>
                 <div
@@ -1101,6 +1099,8 @@ function FAQ() {
                 </div>
               </button>
               <div
+                id={panelId}
+                aria-hidden={!isOpen}
                 className={`grid transition-[opacity,transform] duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
               >
                 <div className="overflow-hidden">
@@ -1140,7 +1140,7 @@ function CTA() {
           Ready to track calmly?
         </h2>
         <p className="mt-3 sm:mt-4 text-base sm:text-lg font-bold opacity-90 max-w-xl mx-auto px-2">
-          Free for your first 50 leads. Start with a CSV import.
+          Free to start. Bring your leads in with a CSV import.
         </p>
         <Link
           to="/auth"
@@ -1203,14 +1203,11 @@ function Footer() {
             <LoopMark size={44} />
             <div className="leading-none">
               <div className="font-extrabold text-2xl text-foreground">Loopr</div>
-              <div className="text-[11px] font-bold text-foreground/70 mt-1">
-                Focused CRM
-              </div>
+              <div className="text-[11px] font-bold text-foreground/70 mt-1">Focused CRM</div>
             </div>
           </div>
           <p className="mt-4 text-sm font-semibold text-foreground/80 max-w-sm">
-            A focused CRM for solo founders running high-touch outbound. Just
-            deals.
+            A focused CRM for solo founders running high-touch outbound. Just deals.
           </p>
           <div className="mt-4 flex items-center gap-3">
             {[
@@ -1242,14 +1239,11 @@ function Footer() {
               <LoopMark size={48} />
               <div className="leading-none">
                 <div className="font-extrabold text-2xl text-foreground">Loopr</div>
-                <div className="text-[11px] font-bold text-foreground/70 mt-1">
-                  Focused CRM
-                </div>
+                <div className="text-[11px] font-bold text-foreground/70 mt-1">Focused CRM</div>
               </div>
             </div>
             <p className="mt-5 text-sm font-semibold text-foreground/80 max-w-xs">
-              A focused CRM for solo founders running high-touch outbound. Just
-              deals.
+              A focused CRM for solo founders running high-touch outbound. Just deals.
             </p>
             <div className="mt-5 flex items-center gap-3">
               {[
@@ -1305,9 +1299,7 @@ function Footer() {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap md:justify-center gap-3 md:gap-6">
             {highlights.map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-2">
-                <div
-                  className="w-7 h-7 bg-white border-2 border-black rounded-lg flex items-center justify-center shrink-0 shadow-hard-2"
-                >
+                <div className="w-7 h-7 bg-white border-2 border-black rounded-lg flex items-center justify-center shrink-0 shadow-hard-2">
                   <Icon className="h-3.5 w-3.5 text-black" strokeWidth={2.5} />
                 </div>
                 <span className="text-[11px] sm:text-xs font-extrabold text-foreground/80 leading-tight">
@@ -1324,7 +1316,7 @@ function Footer() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground/80">
-              <LoopMark size={18} />© {new Date().getFullYear()} Loopr. All rights reserved.
+              <LoopMark size={18} />© {CURRENT_YEAR} Loopr. All rights reserved.
             </div>
             <div className="text-xs font-bold text-foreground/80 flex items-center gap-1.5">
               Crafted with <Heart className="h-3.5 w-3.5 text-brand-orange fill-brand-orange" /> by{" "}

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { useLeads, type Lead } from "@/lib/leads-api";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAllLeads, type Lead } from "@/lib/leads-api";
 import { NeuCard } from "@/components/ui/neu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorFallback } from "@/components/ui/error-fallback";
@@ -22,8 +23,11 @@ export const Route = createFileRoute("/_app/closed")({
 });
 
 function Closed() {
-  const { data, isLoading, error, refetch } = useLeads();
-  const leads: Lead[] = useMemo(() => data?.leads ?? [], [data]);
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["leads", "all"],
+    queryFn: () => fetchAllLeads(),
+  });
+  const leads: Lead[] = useMemo(() => data ?? [], [data]);
 
   const won = useMemo(
     () =>
@@ -50,13 +54,23 @@ function Closed() {
   const monthlyData = useMemo(() => {
     const months: Record<string, number> = {};
     won.forEach((l) => {
-      const key = new Date(l.updated_at).toLocaleString("default", {
-        month: "short",
-        year: "2-digit",
-      });
+      const d = new Date(l.updated_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       months[key] = (months[key] || 0) + Number(l.deal_value);
     });
-    return Object.entries(months).slice(-8);
+    return Object.entries(months)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-8)
+      .map(
+        ([key, value]) =>
+          [
+            new Date(`${key}-01T00:00:00`).toLocaleString("default", {
+              month: "short",
+              year: "2-digit",
+            }),
+            value,
+          ] as [string, number],
+      );
   }, [won]);
 
   if (error) {

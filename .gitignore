@@ -30,3 +30,6 @@ dist-ssr
 *.sw?
 .vercel
 .env*
+
+# Supabase CLI temp state
+supabase/.temp

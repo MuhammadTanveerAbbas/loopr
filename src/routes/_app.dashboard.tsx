@@ -143,9 +143,7 @@ function SectionTitle({
 }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <h2 className="text-sm font-extrabold text-foreground/70">
-        {children}
-      </h2>
+      <h2 className="text-sm font-extrabold text-foreground/70">{children}</h2>
       {action}
     </div>
   );
@@ -154,9 +152,7 @@ function SectionTitle({
 /* ── Card wrapper ── */
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div
-      className={`bg-white border-2 border-black rounded-2xl shadow-hard-5 p-5 ${className}`}
-    >
+    <div className={`bg-white border-2 border-black rounded-2xl shadow-hard-5 p-5 ${className}`}>
       {children}
     </div>
   );
@@ -236,7 +232,7 @@ function Dashboard() {
           value={<AnimatedValue value={stats.total_leads} />}
           icon={<Users className="h-4 w-4" />}
           style="yellow"
-          trend={stats.total_leads - stats.trends_prev_total}
+          trend={stats.new_leads_week - stats.trends_prev_total}
         />
         <StatCard
           label="Pipeline Value"

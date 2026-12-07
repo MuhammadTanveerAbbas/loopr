@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   type Lead,
+  useLead,
   useUpdateLead,
   useTouches,
   useAddTouch,
@@ -22,6 +23,8 @@ import { captureError } from "@/lib/error-service";
 export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void }) {
   const { user } = useAuth();
   const update = useUpdateLead();
+  const { data: freshLead } = useLead(lead.id);
+  const current = freshLead ?? lead;
   const { data: touches = [], isLoading: touchesLoading } = useTouches(lead.id);
   const { data: profile } = useProfile(user?.id);
   const addTouch = useAddTouch();
@@ -33,20 +36,43 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
   const [newTouchNote, setNewTouchNote] = useState("");
   const [draftBusy, setDraftBusy] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
+  const [tags, setTags] = useState<string[]>(lead.tags ?? []);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setTags(current.tags ?? []);
+  }, [current.tags]);
+
+  useEffect(() => {
+    panelRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const sc = scoreColor(lead.signal_score);
 
   const log = async () => {
     if (!user || !newTouchNote.trim()) return;
-    await addTouch.mutateAsync({
-      lead_id: lead.id,
-      user_id: user.id,
-      type: newTouchType,
-      note: newTouchNote,
-      sentiment: newTouchType === "reply_received" ? "neutral" : null,
-    });
-    setNewTouchNote("");
-    toast.success("Logged");
+    try {
+      await addTouch.mutateAsync({
+        lead_id: lead.id,
+        user_id: user.id,
+        type: newTouchType,
+        note: newTouchNote,
+        sentiment: newTouchType === "reply_received" ? "neutral" : null,
+      });
+      setNewTouchNote("");
+      toast.success("Logged");
+    } catch (e) {
+      captureError(e, "lead-log-touch", { leadId: lead.id });
+      toast.error("Couldn't log contact");
+    }
   };
 
   const generateDraft = async () => {
@@ -93,13 +119,19 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
     <div className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
       <div className="absolute inset-0 bg-foreground/20" />
       <div
-        className="relative w-full sm:max-w-md bg-background h-full overflow-y-auto p-4 sm:p-6 neu-raised-lg"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Lead details: ${lead.name}`}
+        tabIndex={-1}
+        className="relative w-full sm:max-w-md bg-background h-full overflow-y-auto p-4 sm:p-6 neu-raised-lg outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between mb-5">
           <div className="flex-1 min-w-0">
             <input
               defaultValue={lead.name}
+              aria-label="Lead name"
               onBlur={(e) =>
                 e.target.value !== lead.name &&
                 update.mutate({ id: lead.id, patch: { name: e.target.value }, userId: user!.id })
@@ -108,6 +140,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
             />
             <input
               defaultValue={lead.company ?? ""}
+              aria-label="Company"
               onBlur={(e) =>
                 update.mutate({ id: lead.id, patch: { company: e.target.value }, userId: user!.id })
               }
@@ -139,7 +172,9 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
             </button>
           </div>
           <NeuSelect
-            value={lead.stage}
+            value={current.stage}
+            aria-label="Lead stage"
+            disabled={update.isPending}
             onChange={(e) =>
               update.mutate({
                 id: lead.id,
@@ -158,10 +193,14 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
 
         <div className="space-y-4">
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
+            <label
+              htmlFor="lead-deal-value"
+              className="text-[11px] text-muted-foreground font-semibold"
+            >
               Deal Value
             </label>
             <NeuInput
+              id="lead-deal-value"
               type="number"
               defaultValue={Number(lead.deal_value)}
               onBlur={(e) =>
@@ -176,10 +215,11 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
+            <label htmlFor="lead-niche" className="text-[11px] text-muted-foreground font-semibold">
               Niche
             </label>
             <NeuInput
+              id="lead-niche"
               defaultValue={lead.niche ?? ""}
               onBlur={(e) =>
                 update.mutate({ id: lead.id, patch: { niche: e.target.value }, userId: user!.id })
@@ -189,10 +229,14 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
+            <label
+              htmlFor="lead-source"
+              className="text-[11px] text-muted-foreground font-semibold"
+            >
               Source
             </label>
             <NeuSelect
+              id="lead-source"
               defaultValue={lead.source ?? ""}
               onChange={(e) =>
                 update.mutate({
@@ -214,23 +258,27 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
+            <label id="lead-tags-label" className="text-[11px] text-muted-foreground font-semibold">
               Tags
             </label>
-            <div className="flex flex-wrap gap-1.5 mt-1.5">
+            <div
+              role="group"
+              aria-labelledby="lead-tags-label"
+              className="flex flex-wrap gap-1.5 mt-1.5"
+            >
               {["Hot", "Warm", "Cold", "VIP", "Partner", "Trial"].map((tag) => {
-                const active = (lead.tags ?? []).includes(tag);
+                const active = tags.includes(tag);
                 return (
                   <button
                     key={tag}
                     onClick={() => {
-                      const current = lead.tags ?? [];
-                      const next = active
-                        ? current.filter((t: string) => t !== tag)
-                        : [...current, tag];
+                      const next = active ? tags.filter((t) => t !== tag) : [...tags, tag];
+                      setTags(next);
                       update.mutate({ id: lead.id, patch: { tags: next }, userId: user!.id });
                     }}
-                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border-2 border-black transition-[opacity,transform] ${
+                    disabled={update.isPending}
+                    aria-pressed={active}
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border-2 border-black transition-[opacity,transform] disabled:opacity-50 ${
                       active
                         ? "bg-foreground text-background"
                         : "bg-background text-foreground hover:bg-foreground/5"
@@ -244,10 +292,11 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
+            <label htmlFor="lead-notes" className="text-[11px] text-muted-foreground font-semibold">
               Notes
             </label>
             <NeuTextarea
+              id="lead-notes"
               rows={4}
               defaultValue={lead.notes ?? ""}
               onBlur={(e) =>
@@ -315,7 +364,10 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold mb-2 block">
+            <label
+              htmlFor="lead-touch-note"
+              className="text-[11px] text-muted-foreground font-semibold mb-2 block"
+            >
               Log a contact
             </label>
             <div className="flex gap-2 mb-2">
@@ -323,6 +375,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
                 value={newTouchType}
                 onChange={(e) => setNewTouchType(e.target.value)}
                 className="text-xs"
+                aria-label="Contact type"
               >
                 <option value="note">Note</option>
                 <option value="email_sent">Email sent</option>
@@ -330,11 +383,18 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
                 <option value="call">Call</option>
                 <option value="meeting">Meeting</option>
               </NeuSelect>
-              <NeuButton size="sm" variant="primary" onClick={log}>
+              <NeuButton
+                size="sm"
+                variant="primary"
+                onClick={log}
+                disabled={addTouch.isPending}
+                aria-label="Log contact"
+              >
                 <Plus className="h-3 w-3 inline" />
               </NeuButton>
             </div>
             <NeuTextarea
+              id="lead-touch-note"
               rows={2}
               placeholder="What happened?"
               value={newTouchNote}
@@ -343,9 +403,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
-              Stage History
-            </label>
+            <label className="text-[11px] text-muted-foreground font-semibold">Stage History</label>
             <div className="space-y-1 mt-2">
               {historyLoading ? (
                 <p className="text-xs text-muted-foreground animate-pulse">
@@ -369,9 +427,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
           </div>
 
           <div>
-            <label className="text-[11px] text-muted-foreground font-semibold">
-              Timeline
-            </label>
+            <label className="text-[11px] text-muted-foreground font-semibold">Timeline</label>
             <div className="space-y-2 mt-2">
               {touchesLoading ? (
                 <p className="text-xs text-muted-foreground animate-pulse">Loading timeline…</p>
@@ -381,9 +437,7 @@ export function LeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void 
                 touches.map((t) => (
                   <div key={t.id} className="neu-raised-sm rounded-xl px-3 py-2.5">
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                      <span className="font-semibold">
-                        {t.type.replace("_", " ")}
-                      </span>
+                      <span className="font-semibold">{t.type.replace("_", " ")}</span>
                       <span>{new Date(t.touched_at).toLocaleDateString()}</span>
                     </div>
                     {t.note && <p className="text-sm text-foreground mt-1">{t.note}</p>}

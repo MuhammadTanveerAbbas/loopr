@@ -7,6 +7,7 @@ export const stageSchema = z.enum(STAGES);
 export const createLeadSchema = z.object({
   name: z.string().min(1, "Name is required").max(200),
   company: z.string().max(200).optional().nullable(),
+  email: z.string().email().max(200).optional().nullable(),
   niche: z.string().max(200).optional().nullable(),
   stage: stageSchema.default("Contacted"),
   deal_value: z.number().min(0, "Deal value must be non-negative").default(0),
@@ -18,17 +19,19 @@ export const createLeadSchema = z.object({
 export const updateLeadSchema = z.object({
   name: z.string().min(1).max(200).optional(),
   company: z.string().max(200).optional().nullable(),
+  email: z.string().email().max(200).optional().nullable(),
   niche: z.string().max(200).optional().nullable(),
   stage: stageSchema.optional(),
   deal_value: z.number().min(0).optional(),
   signal_score: z.number().min(0).max(100).optional(),
   notes: z.string().max(5000).optional().nullable(),
   next_action: z.string().max(500).optional().nullable(),
+  owner: z.string().max(200).optional().nullable(),
   last_contact: z.string().optional().nullable(),
   last_sentiment: z.string().max(50).optional().nullable(),
   has_reply: z.boolean().optional(),
   stage_changed_at: z.string().optional(),
-  tags: z.array(z.string().max(50)).optional(),
+  tags: z.array(z.string().max(50)).nullable().optional(),
   source: z.string().max(100).optional().nullable(),
   starred: z.boolean().optional(),
 });
@@ -81,8 +84,8 @@ export function sanitizeString(input: string): string {
       .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
       // Remove potentially dangerous Unicode characters
       .replace(/[\uFFF0-\uFFFF]/g, "")
-      // Remove excessive whitespace
-      .replace(/\s+/g, " ")
+      // Remove excessive whitespace but keep newlines
+      .replace(/[^\S\n]+/g, " ")
       .trim()
   );
 }

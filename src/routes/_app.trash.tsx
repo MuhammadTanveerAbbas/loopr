@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
-import { useLeads, useHardDeleteLead, type Lead } from "@/lib/leads-api";
+import { useState } from "react";
+import { fetchAllLeads, useHardDeleteLead, type Lead } from "@/lib/leads-api";
 import { NeuCard, NeuButton } from "@/components/ui/neu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorFallback } from "@/components/ui/error-fallback";
@@ -17,7 +17,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase";
 
 export const Route = createFileRoute("/_app/trash")({
@@ -35,8 +35,11 @@ export const Route = createFileRoute("/_app/trash")({
 });
 
 function TrashPage() {
-  const { data, isLoading, error, refetch } = useLeads({ includeDeleted: true });
-  const leads = useMemo(() => data?.leads ?? [], [data]);
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["leads", "all", "deleted"],
+    queryFn: () => fetchAllLeads({ includeDeleted: true }),
+  });
+  const leads: Lead[] = data ?? [];
   const deleted = leads.filter((l: Lead) => l.deleted_at);
   const qc = useQueryClient();
   const hardDelete = useHardDeleteLead();
@@ -157,9 +160,11 @@ function TrashPage() {
             <AlertDialogAction
               onClick={() => {
                 if (permDeleteTarget) {
-                  hardDelete.mutate(permDeleteTarget.id);
+                  hardDelete.mutate(permDeleteTarget.id, {
+                    onSuccess: () => toast.success("Lead permanently deleted"),
+                    onError: () => toast.error("Failed to permanently delete lead"),
+                  });
                   setPermDeleteTarget(null);
-                  toast.success("Lead permanently deleted");
                 }
               }}
             >

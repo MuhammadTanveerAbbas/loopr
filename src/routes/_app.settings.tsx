@@ -79,15 +79,11 @@ function Settings() {
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-muted-foregroundr">
-            Name
-          </label>
+          <label className="text-xs font-semibold text-muted-foregroundr">Name</label>
           <NeuInput value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-muted-foregroundr">
-            Email
-          </label>
+          <label className="text-xs font-semibold text-muted-foregroundr">Email</label>
           <div className="flex flex-wrap items-center gap-2">
             <NeuInput
               value={user?.email ?? ""}

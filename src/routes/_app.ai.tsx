@@ -27,13 +27,14 @@ function AiPage() {
     enabled: !!user?.id,
     queryFn: async () => {
       if (!user?.id) return [];
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("ai_logs")
         .select("*")
         .eq("type", "autopsy")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(10);
+      if (error) throw error;
       return data ?? [];
     },
   });

@@ -117,9 +117,7 @@ function SidebarNav({
         {!collapsed && (
           <div className="leading-none">
             <div className="font-extrabold text-foreground text-sm tracking-tight">Loopr</div>
-            <div className="text-[8px] font-bold text-foreground/60 mt-0.5">
-              CRM
-            </div>
+            <div className="text-[8px] font-bold text-foreground/60 mt-0.5">CRM</div>
           </div>
         )}
       </Link>
@@ -204,10 +202,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-foreground/40"
-            onClick={onMobileClose}
-          />
+          <div className="absolute inset-0 bg-foreground/40" onClick={onMobileClose} />
 
           {/* Drawer panel slides in from left, full height, sits at top */}
           <div
@@ -220,9 +215,7 @@ export function Sidebar({
                 <LoopMark size={28} />
                 <div className="leading-none">
                   <div className="font-extrabold text-foreground text-sm tracking-tight">Loopr</div>
-                  <div className="text-[9px] font-bold text-foreground/45">
-                    CRM · v1.0
-                  </div>
+                  <div className="text-[9px] font-bold text-foreground/45">CRM · v1.0</div>
                 </div>
               </div>
               <button

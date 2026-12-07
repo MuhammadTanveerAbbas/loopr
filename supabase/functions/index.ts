@@ -34,7 +34,14 @@ const MODEL_PREFERENCE: string[] = [
 let modelCache: { ids: string[]; fetchedAt: number } | null = null;
 let inflightFetch: Promise<string[]> | null = null;
 
-type ChatErrorCode = "rate_limit" | "timeout" | "transient" | "model_invalid" | "auth" | "fatal" | "no_model";
+type ChatErrorCode =
+  | "rate_limit"
+  | "timeout"
+  | "transient"
+  | "model_invalid"
+  | "auth"
+  | "fatal"
+  | "no_model";
 
 class ChatError extends Error {
   code: ChatErrorCode;
@@ -47,16 +54,29 @@ class ChatError extends Error {
   }
 }
 
-interface ChatMessage { role: "system" | "user" | "assistant"; content: string; }
+interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
 
 interface CompletionOptions {
-  apiKey: string; endpoint?: string; model: string; messages: ChatMessage[];
-  maxTokens?: number; temperature?: number; timeoutMs?: number; maxRetries?: number;
+  apiKey: string;
+  endpoint?: string;
+  model: string;
+  messages: ChatMessage[];
+  maxTokens?: number;
+  temperature?: number;
+  timeoutMs?: number;
+  maxRetries?: number;
 }
 
 interface GenerateOptions {
-  apiKey: string; endpoint?: string; preferredModel?: string; messages: ChatMessage[];
-  maxTokens?: number; temperature?: number;
+  apiKey: string;
+  endpoint?: string;
+  preferredModel?: string;
+  messages: ChatMessage[];
+  maxTokens?: number;
+  temperature?: number;
 }
 
 function modelsEndpoint(endpoint: string): string {
@@ -76,9 +96,14 @@ function parseModelIds(payload: unknown): string[] {
   return [...new Set(ids)];
 }
 
-async function getAvailableModels(apiKey: string, endpoint: string, forceRefresh = false): Promise<string[]> {
+async function getAvailableModels(
+  apiKey: string,
+  endpoint: string,
+  forceRefresh = false,
+): Promise<string[]> {
   const now = Date.now();
-  if (!forceRefresh && modelCache && now - modelCache.fetchedAt < MODEL_CACHE_TTL_MS) return modelCache.ids;
+  if (!forceRefresh && modelCache && now - modelCache.fetchedAt < MODEL_CACHE_TTL_MS)
+    return modelCache.ids;
   if (inflightFetch) return inflightFetch;
 
   inflightFetch = (async () => {
@@ -94,10 +119,14 @@ async function getAvailableModels(apiKey: string, endpoint: string, forceRefresh
         const ids = parseModelIds(await res.json().catch(() => null));
         if (ids.length > 0) modelCache = { ids, fetchedAt: now };
         return modelCache?.ids ?? [];
-      } finally { clearTimeout(timer); }
+      } finally {
+        clearTimeout(timer);
+      }
     } catch {
       return modelCache?.ids ?? [];
-    } finally { inflightFetch = null; }
+    } finally {
+      inflightFetch = null;
+    }
   })();
 
   return inflightFetch;
@@ -105,8 +134,12 @@ async function getAvailableModels(apiKey: string, endpoint: string, forceRefresh
 
 function selectModel(available: string[], preferred?: string): string | null {
   if (preferred && available.includes(preferred)) return preferred;
-  for (const c of MODEL_PREFERENCE) { if (available.includes(c)) return c; }
-  return available.find((id) => /^(llama|gemma|mixtral|mistral|qwen)/i.test(id)) ?? available[0] ?? null;
+  for (const c of MODEL_PREFERENCE) {
+    if (available.includes(c)) return c;
+  }
+  return (
+    available.find((id) => /^(llama|gemma|mixtral|mistral|qwen)/i.test(id)) ?? available[0] ?? null
+  );
 }
 
 function computeRetryDelayMs(attempt: number, retryAfterSeconds?: number | null): number {
@@ -120,10 +153,20 @@ function computeRetryDelayMs(attempt: number, retryAfterSeconds?: number | null)
 function isModelError(status: number, body: string): boolean {
   if (status !== 400 && status !== 404) return false;
   const l = body.toLowerCase();
-  return l.includes("model") && (l.includes("not exist") || l.includes("not found") || l.includes("unsupported") || l.includes("unknown") || l.includes("invalid"));
+  return (
+    l.includes("model") &&
+    (l.includes("not exist") ||
+      l.includes("not found") ||
+      l.includes("unsupported") ||
+      l.includes("unknown") ||
+      l.includes("invalid"))
+  );
 }
 
-function classifyResponse(status: number, body: string): "ok" | "rate_limit" | "auth" | "model_invalid" | "transient" | "fatal" {
+function classifyResponse(
+  status: number,
+  body: string,
+): "ok" | "rate_limit" | "auth" | "model_invalid" | "transient" | "fatal" {
   if (status === 429) return "rate_limit";
   if (status === 401 || status === 403) return "auth";
   if (isModelError(status, body)) return "model_invalid";
@@ -138,16 +181,28 @@ function extractOutput(bodyText: string): string {
     const data = JSON.parse(bodyText) as { choices?: Array<{ message?: { content?: unknown } }> };
     const content = data.choices?.[0]?.message?.content;
     return typeof content === "string" ? content : "";
-  } catch { return ""; }
+  } catch {
+    return "";
+  }
 }
 
 async function chatCompletion(opts: CompletionOptions): Promise<string> {
-  const { apiKey, endpoint = DEFAULT_ENDPOINT, model, messages, maxTokens = 1024, temperature = 0.7, timeoutMs = CHAT_TIMEOUT_MS, maxRetries = MAX_RETRIES } = opts;
+  const {
+    apiKey,
+    endpoint = DEFAULT_ENDPOINT,
+    model,
+    messages,
+    maxTokens = 1024,
+    temperature = 0.7,
+    timeoutMs = CHAT_TIMEOUT_MS,
+    maxRetries = MAX_RETRIES,
+  } = opts;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let res: Response, bodyText = "";
+    let res: Response,
+      bodyText = "";
     try {
       res = await fetch(endpoint, {
         method: "POST",
@@ -158,29 +213,49 @@ async function chatCompletion(opts: CompletionOptions): Promise<string> {
       bodyText = await res.text();
     } catch (e) {
       const timedOut = e instanceof Error && e.name === "AbortError";
-      if (attempt < maxRetries) { await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt))); continue; }
-      throw new ChatError(timedOut ? "AI request timed out" : "AI request failed", timedOut ? "timeout" : "transient");
-    } finally { clearTimeout(timer); }
+      if (attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt)));
+        continue;
+      }
+      throw new ChatError(
+        timedOut ? "AI request timed out" : "AI request failed",
+        timedOut ? "timeout" : "transient",
+      );
+    } finally {
+      clearTimeout(timer);
+    }
 
     const kind = classifyResponse(res.status, bodyText);
     if (kind === "ok") {
       const out = extractOutput(bodyText);
       if (out) return out;
-      if (attempt < maxRetries) { await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt))); continue; }
+      if (attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt)));
+        continue;
+      }
       throw new ChatError("AI returned empty response", "transient", res.status);
     }
     if (kind === "rate_limit") {
       const ra = res.headers.get("retry-after");
       const sec = ra ? Number(ra) : undefined;
-      if (attempt < maxRetries) { await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt, Number.isFinite(sec) ? sec : null))); continue; }
+      if (attempt < maxRetries) {
+        await new Promise((r) =>
+          setTimeout(r, computeRetryDelayMs(attempt, Number.isFinite(sec) ? sec : null)),
+        );
+        continue;
+      }
       throw new ChatError("AI rate limit reached", "rate_limit", res.status);
     }
     if (kind === "transient") {
-      if (attempt < maxRetries) { await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt))); continue; }
+      if (attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, computeRetryDelayMs(attempt)));
+        continue;
+      }
       throw new ChatError("AI provider error", "transient", res.status);
     }
     if (kind === "auth") throw new ChatError("AI credentials invalid", "auth", res.status);
-    if (kind === "model_invalid") throw new ChatError("AI model unavailable", "model_invalid", res.status);
+    if (kind === "model_invalid")
+      throw new ChatError("AI model unavailable", "model_invalid", res.status);
     throw new ChatError("AI request failed", "fatal", res.status);
   }
   throw new ChatError("AI request failed", "fatal");
@@ -199,7 +274,10 @@ async function generateText(opts: GenerateOptions): Promise<string> {
     } catch (e) {
       if (e instanceof ChatError && e.code === "model_invalid" && attempt === 0) {
         const fresh = await getAvailableModels(apiKey, endpoint, true);
-        model = selectModel(fresh.filter((id) => id !== model), preferredModel);
+        model = selectModel(
+          fresh.filter((id) => id !== model),
+          preferredModel,
+        );
         continue;
       }
       throw e;
@@ -223,13 +301,22 @@ const RATE_LIMIT_MAX_REQUESTS = 60;
 
 function sanitize(input: string, max = 2000): string {
   // deno-lint-ignore no-control-regex
+  // eslint-disable-next-line no-control-regex -- strip control characters from untrusted input
   return input.slice(0, max).replace(/[\x00-\x1F\x7F]/g, "");
 }
 
 interface TaskPayload {
-  leads_summary?: string; name?: string; company?: string; niche?: string;
-  stage?: string; last_note?: string; user_icp?: string; text?: string;
-  lead_text?: string; notes?: string; last_sentiment?: string;
+  leads_summary?: string;
+  name?: string;
+  company?: string;
+  niche?: string;
+  stage?: string;
+  last_note?: string;
+  user_icp?: string;
+  text?: string;
+  lead_text?: string;
+  notes?: string;
+  last_sentiment?: string;
 }
 
 const PROMPTS: Record<string, (p: TaskPayload) => { system: string; user: string }> = {
@@ -238,7 +325,8 @@ const PROMPTS: Record<string, (p: TaskPayload) => { system: string; user: string
     user: `Here is the founder's pipeline:\n\n${p.leads_summary}\n\nWrite a concise briefing (3–5 sentences) about who needs follow-up, who is at risk, and what to prioritize today.`,
   }),
   email_draft: (p) => ({
-    system: "You write short personalized outreach emails. Sound like a real founder, not a marketer.",
+    system:
+      "You write short personalized outreach emails. Sound like a real founder, not a marketer.",
     user: `Write a subject line and email body (under 120 words) for this lead:\nName: ${p.name}\nCompany: ${p.company || ""}\nNiche: ${p.niche || ""}\nStage: ${p.stage}\nLast note: ${p.last_note || ""}\nMy ICP: ${p.user_icp || ""}\n\nFormat as:\nSubject: ...\n\n[body]`,
   }),
   reply_analysis: (p) => ({
@@ -274,35 +362,46 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const jwtClaims = req.headers.get("x-jwt-claims");
-    if (!jwtClaims) return jsonResp({ error: "Unauthorized" }, 401);
-
-    let claims: { sub?: string };
-    try { claims = JSON.parse(jwtClaims); } catch { return jsonResp({ error: "Unauthorized" }, 401); }
-
-    const userId = claims.sub;
-    if (!userId) return jsonResp({ error: "Unauthorized" }, 401);
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (!token) return jsonResp({ error: "Unauthorized" }, 401);
 
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      return jsonResp({ error: "Server misconfigured" }, 500);
+    }
 
-    if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-      const { count, error: rlError } = await supabase
-        .from("ai_logs")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .gte("created_at", new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString());
-      if (!rlError && (count ?? 0) >= RATE_LIMIT_MAX_REQUESTS) {
-        return jsonResp({ error: "Rate limit exceeded. Try again in a minute." }, 429);
-      }
+    // Bind the caller identity to the platform-verified bearer token, never to client headers.
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const {
+      data: { user: authUser },
+      error: authError,
+    } = await supabase.auth.getUser(token);
+    if (authError || !authUser) return jsonResp({ error: "Unauthorized" }, 401);
+    const userId = authUser.id;
+
+    const { count, error: rlError } = await supabase
+      .from("ai_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString());
+    if (!rlError && (count ?? 0) >= RATE_LIMIT_MAX_REQUESTS) {
+      return jsonResp({ error: "Rate limit exceeded. Try again in a minute." }, 429);
     }
 
     let body: { task?: unknown; payload?: unknown };
-    try { body = await req.json(); } catch { return jsonResp({ error: "Invalid JSON" }, 400); }
+    try {
+      body = await req.json();
+    } catch {
+      return jsonResp({ error: "Invalid JSON" }, 400);
+    }
 
     const task = typeof body.task === "string" ? body.task : "";
-    const rawPayload = body.payload && typeof body.payload === "object" ? (body.payload as Record<string, unknown>) : {};
+    const rawPayload =
+      body.payload && typeof body.payload === "object"
+        ? (body.payload as Record<string, unknown>)
+        : {};
 
     if (!PROMPTS[task]) return jsonResp({ error: "Unknown task" }, 400);
 
@@ -310,7 +409,8 @@ serve(async (req) => {
     for (const [k, v] of Object.entries(rawPayload)) {
       if (typeof v === "string") payload[k as keyof TaskPayload] = sanitize(v);
     }
-    if (JSON.stringify(payload).length > 20_000) return jsonResp({ error: "Payload too large" }, 413);
+    if (JSON.stringify(payload).length > 20_000)
+      return jsonResp({ error: "Payload too large" }, 413);
 
     const AI_API_KEY = Deno.env.get("AI_API_KEY");
     const AI_ENDPOINT = Deno.env.get("AI_ENDPOINT") || DEFAULT_ENDPOINT;
@@ -336,28 +436,35 @@ serve(async (req) => {
       if (e instanceof ChatError) {
         console.error(`ai-task: completion failed (${e.code})`, e.status ?? "", e.message);
         switch (e.code) {
-          case "rate_limit": return jsonResp({ error: "Rate limit. Try again in a moment." }, 429);
-          case "timeout": return jsonResp({ error: "AI request timed out. Try again." }, 504);
-          case "auth": return jsonResp({ error: "AI credentials invalid. Check API key." }, 401);
+          case "rate_limit":
+            return jsonResp({ error: "Rate limit. Try again in a moment." }, 429);
+          case "timeout":
+            return jsonResp({ error: "AI request timed out. Try again." }, 504);
+          case "auth":
+            return jsonResp({ error: "AI credentials invalid. Check API key." }, 401);
           case "model_invalid":
-          case "no_model": return jsonResp({ error: "AI model unavailable. Try again later." }, 500);
-          default: return jsonResp({ error: "AI request failed. Try again." }, 500);
+          case "no_model":
+            return jsonResp({ error: "AI model unavailable. Try again later." }, 500);
+          default:
+            return jsonResp({ error: "AI request failed. Try again." }, 500);
         }
       }
       console.error("ai-task: unexpected error", e);
       return jsonResp({ error: "Internal server error" }, 500);
     }
 
-    if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
-      try {
-        const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-        await supabase.from("ai_logs").insert({
+    try {
+      await supabase
+        .from("ai_logs")
+        .insert({
           user_id: userId,
           type: task,
           input: JSON.stringify(payload).slice(0, 2000),
           output: output.slice(0, 5000),
-        }).maybeSingle();
-      } catch { /* non-fatal */ }
+        })
+        .maybeSingle();
+    } catch {
+      /* non-fatal */
     }
 
     return jsonResp({ output });

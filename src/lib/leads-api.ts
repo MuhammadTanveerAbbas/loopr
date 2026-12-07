@@ -59,16 +59,30 @@ async function verifyLeadExists(leadId: string) {
   }
 }
 
-export function useLeads(options?: { pageSize?: number; includeDeleted?: boolean }) {
+export function useLeads(options?: {
+  pageSize?: number;
+  includeDeleted?: boolean;
+  search?: string;
+  stage?: string;
+}) {
   const pageSize = options?.pageSize ?? DEFAULT_PAGE_SIZE;
   const includeDeleted = options?.includeDeleted ?? false;
+  const search = options?.search;
+  const stage = options?.stage;
 
   return useQuery({
-    queryKey: ["leads", pageSize, includeDeleted],
+    queryKey: ["leads", pageSize, includeDeleted, search, stage],
     queryFn: async () => {
       let query = supabase.from("leads").select("*", { count: "exact" });
       if (!includeDeleted) {
         query = query.is("deleted_at", null);
+      }
+      if (stage) {
+        query = query.eq("stage", stage);
+      }
+      const term = search?.replace(/[,()\\]/g, "").trim();
+      if (term) {
+        query = query.or(`name.ilike.%${term}%,company.ilike.%${term}%`);
       }
       const { data, error, count } = await query
         .order("updated_at", { ascending: false })
@@ -93,16 +107,30 @@ export function useLeads(options?: { pageSize?: number; includeDeleted?: boolean
   });
 }
 
-export function useLeadsInfinite(options?: { pageSize?: number; includeDeleted?: boolean }) {
+export function useLeadsInfinite(options?: {
+  pageSize?: number;
+  includeDeleted?: boolean;
+  search?: string;
+  stage?: string;
+}) {
   const pageSize = options?.pageSize ?? DEFAULT_PAGE_SIZE;
   const includeDeleted = options?.includeDeleted ?? false;
+  const search = options?.search;
+  const stage = options?.stage;
 
   return useInfiniteQuery({
-    queryKey: ["leads_infinite", pageSize, includeDeleted],
+    queryKey: ["leads_infinite", pageSize, includeDeleted, search, stage],
     queryFn: async ({ pageParam = 0 }) => {
       let query = supabase.from("leads").select("*", { count: "exact" });
       if (!includeDeleted) {
         query = query.is("deleted_at", null);
+      }
+      if (stage) {
+        query = query.eq("stage", stage);
+      }
+      const term = search?.replace(/[,()\\]/g, "").trim();
+      if (term) {
+        query = query.or(`name.ilike.%${term}%,company.ilike.%${term}%`);
       }
       const { data, error, count } = await query
         .order("updated_at", { ascending: false })
@@ -127,6 +155,42 @@ export function useLeadsInfinite(options?: { pageSize?: number; includeDeleted?:
       return false;
     },
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+  });
+}
+
+export async function fetchAllLeads(options?: { includeDeleted?: boolean }): Promise<Lead[]> {
+  const includeDeleted = options?.includeDeleted ?? false;
+  const chunkSize = 1000;
+  const all: Lead[] = [];
+  for (let from = 0; ; from += chunkSize) {
+    let query = supabase
+      .from("leads")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      // Stable tiebreaker so range pagination never duplicates or skips rows
+      .order("id", { ascending: true })
+      .range(from, from + chunkSize - 1);
+    if (!includeDeleted) {
+      query = query.is("deleted_at", null);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    const rows = (data ?? []) as Lead[];
+    all.push(...rows);
+    if (rows.length < chunkSize) break;
+  }
+  return all;
+}
+
+export function useLead(id: string | null) {
+  return useQuery({
+    queryKey: ["leads", "detail", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("leads").select("*").eq("id", id!).single();
+      if (error) throw error;
+      return data as Lead;
+    },
   });
 }
 
@@ -218,7 +282,8 @@ export function useCreateLead() {
         const { data: existing } = await supabase
           .from("leads")
           .select("id")
-          .eq("email", validated.email)
+          .is("deleted_at", null)
+          .ilike("email", validated.email)
           .maybeSingle();
         if (existing) throw new Error("A lead with this email already exists.");
       }
@@ -287,6 +352,7 @@ export interface DashboardStats {
   pipeline_leads: number;
   trends_prev_total: number;
   trends_prev_won: number;
+  new_leads_week: number;
 }
 
 function computeDashboardStats(leads: Lead[]): DashboardStats {
@@ -295,7 +361,7 @@ function computeDashboardStats(leads: Lead[]): DashboardStats {
   const won = leads.filter((l) => l.stage === "Won");
   const now = new Date();
   const wonThisMonth = won.filter((l) => {
-    const d = new Date(l.updated_at);
+    const d = new Date(l.stage_changed_at);
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
   });
 
@@ -329,11 +395,13 @@ function computeDashboardStats(leads: Lead[]): DashboardStats {
     const d = new Date(l.created_at).getTime();
     return d >= twoWeeksAgo && d < weekAgo;
   }).length;
-  const prevWon = leads.filter((l) => {
-    if (l.stage !== "Won") return false;
-    const d = new Date(l.updated_at).getTime();
-    return d >= twoWeeksAgo && d < weekAgo;
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevWon = won.filter((l) => {
+    const d = new Date(l.stage_changed_at).getTime();
+    return d >= prevMonthStart.getTime() && d < monthStart.getTime();
   }).length;
+  const newLeadsWeek = leads.filter((l) => new Date(l.created_at).getTime() >= weekAgo).length;
 
   return {
     total_leads: leads.length,
@@ -348,6 +416,7 @@ function computeDashboardStats(leads: Lead[]): DashboardStats {
     pipeline_leads: active.length,
     trends_prev_total: prevTotal,
     trends_prev_won: prevWon,
+    new_leads_week: newLeadsWeek,
   };
 }
 
@@ -362,6 +431,7 @@ export function useDashboardStats() {
         .from("leads")
         .select("*", { count: "exact" })
         .is("deleted_at", null)
+        .order("updated_at", { ascending: false })
         .limit(500);
       if (leadsError) throw leadsError;
       return computeDashboardStats(leads ?? []);
@@ -394,6 +464,8 @@ export function useHardDeleteLead() {
   });
 }
 
+export type TrendingLead = Pick<Lead, "id" | "name" | "company" | "stage" | "deal_value">;
+
 export function useTrendingLeads(limit = 5) {
   return useQuery({
     queryKey: ["leads_trending", limit],
@@ -406,7 +478,8 @@ export function useTrendingLeads(limit = 5) {
         .order("updated_at", { ascending: false })
         .limit(limit);
       if (error) throw error;
-      return data as Lead[];
+      const leads: TrendingLead[] = data ?? [];
+      return leads;
     },
   });
 }

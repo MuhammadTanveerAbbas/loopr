@@ -1,5 +1,8 @@
-project_id = "dflqzuqgixlzhwjrlgsq"
+# Matches the deployed project (Loopr, ap-northeast-2).
+project_id = "ilfqinnkdruqnlpqtixc"
 
+# The AI task function is deployed under the slug "ai-task".
+# Its source lives in supabase/functions/ai-task/index.ts.
 [functions.ai-task]
 verify_jwt = true
 

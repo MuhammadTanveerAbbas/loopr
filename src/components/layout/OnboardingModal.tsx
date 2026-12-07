@@ -47,17 +47,18 @@ export function OnboardingModal() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const nav = useNavigate();
-  const { data } = useLeads();
+  const { data, isLoading } = useLeads();
   const hasLeads = (data?.leads?.length ?? 0) > 0;
 
   useEffect(() => {
     if (import.meta.env.VITE_AUTH_ENABLED === "false") return;
+    if (isLoading) return;
     const done = localStorage.getItem(ONBOARDING_KEY);
     if (!done && !hasLeads) {
       const timer = setTimeout(() => setOpen(true), 500);
       return () => clearTimeout(timer);
     }
-  }, [hasLeads]);
+  }, [hasLeads, isLoading]);
 
   const finish = () => {
     localStorage.setItem(ONBOARDING_KEY, "true");
@@ -83,9 +84,7 @@ export function OnboardingModal() {
               <LoopMark size={36} />
               <div className="leading-none">
                 <div className="font-extrabold text-base text-foreground">Loopr</div>
-                <div className="text-[10px] font-bold text-muted-foreground">
-                  Focused CRM
-                </div>
+                <div className="text-[10px] font-bold text-muted-foreground">Focused CRM</div>
               </div>
             </div>
             <span className="text-xs font-semibold text-muted-foreground bg-muted px-2.5 py-1 rounded-full shrink-0">

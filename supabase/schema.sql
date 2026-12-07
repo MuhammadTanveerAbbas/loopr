@@ -3,6 +3,10 @@
 -- Fully re-runnable. Transaction-safe. Production-ready.
 -- Apply in Supabase SQL editor: copy-paste entire file.
 -- Updated with enhanced security and performance optimizations
+--
+-- WARNING: this is a reset script. It drops and recreates every Loopr table,
+-- which deletes all existing data. Never run it on a database you want to keep
+-- without a backup.
 -- =============================================================================
 
 BEGIN;
@@ -13,6 +17,7 @@ DO $$ BEGIN
     DROP TRIGGER IF EXISTS trg_leads_audit ON public.leads;
     DROP TRIGGER IF EXISTS trg_leads_stage_change ON public.leads;
     DROP TRIGGER IF EXISTS trg_leads_updated ON public.leads;
+    DROP TRIGGER IF EXISTS trg_leads_validate ON public.leads;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_tables WHERE tablename = 'profiles' AND schemaname = 'public') THEN
     DROP TRIGGER IF EXISTS trg_profiles_updated ON public.profiles;
@@ -52,6 +57,8 @@ DROP TABLE IF EXISTS public.profiles CASCADE;
 -- EXTENSIONS
 -- =============================================================================
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+-- Trigram search for lead name/company (enables the ilike filters in the app)
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
 
 -- =============================================================================
 -- TABLES
@@ -75,9 +82,10 @@ CREATE TABLE public.leads (
   company          TEXT,
   email            TEXT,
   niche            TEXT,
-  stage            TEXT        NOT NULL DEFAULT 'Contacted',
-  deal_value       NUMERIC    NOT NULL DEFAULT 0,
-  signal_score     INTEGER    NOT NULL DEFAULT 50,
+  stage            TEXT        NOT NULL DEFAULT 'Contacted'
+                   CHECK (stage IN ('New', 'Contacted', 'Replied', 'Call Booked', 'Proposal Sent', 'Negotiating', 'Won', 'Lost')),
+  deal_value       NUMERIC    NOT NULL DEFAULT 0 CHECK (deal_value >= 0),
+  signal_score     INTEGER    NOT NULL DEFAULT 50 CHECK (signal_score BETWEEN 0 AND 100),
   next_action      TEXT,
   notes            TEXT,
   owner            TEXT,
@@ -100,7 +108,7 @@ CREATE TABLE public.lead_touches (
   user_id    UUID        NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   type       TEXT        NOT NULL,
   note       TEXT,
-  sentiment  TEXT,
+  sentiment  TEXT        CHECK (sentiment IN ('positive', 'neutral', 'negative')),
   touched_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -162,34 +170,45 @@ ALTER TABLE public.ai_logs       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.drafts        ENABLE ROW LEVEL SECURITY;
 
--- Each policy scopes to auth.uid() users only see their own data
-CREATE POLICY "profiles_select_own" ON public.profiles FOR SELECT USING (auth.uid() = id);
-CREATE POLICY "profiles_insert_own" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
-CREATE POLICY "profiles_update_own" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+-- Each policy scopes to the signed-in user. auth.uid() is wrapped in a
+-- subselect so Postgres evaluates it once per statement, not once per row
+-- (Supabase advisor auth_rls_initplan), and UPDATE policies state their
+-- WITH CHECK explicitly.
+CREATE POLICY "profiles_select_own" ON public.profiles FOR SELECT TO authenticated USING ((SELECT auth.uid()) = id);
+CREATE POLICY "profiles_insert_own" ON public.profiles FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = id);
+CREATE POLICY "profiles_update_own" ON public.profiles FOR UPDATE TO authenticated USING ((SELECT auth.uid()) = id) WITH CHECK ((SELECT auth.uid()) = id);
 
-CREATE POLICY "leads_select_own" ON public.leads FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "leads_insert_own" ON public.leads FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "leads_update_own" ON public.leads FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "leads_delete_own" ON public.leads FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "leads_select_own" ON public.leads FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "leads_insert_own" ON public.leads FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "leads_update_own" ON public.leads FOR UPDATE TO authenticated USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "leads_delete_own" ON public.leads FOR DELETE TO authenticated USING ((SELECT auth.uid()) = user_id);
 
-CREATE POLICY "touches_select_own" ON public.lead_touches FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "touches_insert_own" ON public.lead_touches FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "touches_update_own" ON public.lead_touches FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "touches_delete_own" ON public.lead_touches FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "touches_select_own" ON public.lead_touches FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "touches_insert_own" ON public.lead_touches FOR INSERT TO authenticated WITH CHECK (
+  (SELECT auth.uid()) = user_id
+  AND EXISTS (SELECT 1 FROM public.leads l WHERE l.id = lead_id AND l.user_id = (SELECT auth.uid()))
+);
+CREATE POLICY "touches_update_own" ON public.lead_touches FOR UPDATE TO authenticated USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "touches_delete_own" ON public.lead_touches FOR DELETE TO authenticated USING ((SELECT auth.uid()) = user_id);
 
-CREATE POLICY "stage_history_select_own" ON public.stage_history FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "stage_history_insert_own" ON public.stage_history FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "stage_history_select_own" ON public.stage_history FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "stage_history_insert_own" ON public.stage_history FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = user_id);
 
-CREATE POLICY "ai_logs_select_own" ON public.ai_logs FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "ai_logs_insert_own" ON public.ai_logs FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "ai_logs_select_own" ON public.ai_logs FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "ai_logs_insert_own" ON public.ai_logs FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = user_id);
 
-CREATE POLICY "audit_logs_select_own" ON public.audit_logs FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "audit_logs_insert_own" ON public.audit_logs FOR INSERT WITH CHECK (auth.uid() = user_id OR user_id IS NOT NULL);
+CREATE POLICY "audit_logs_select_own" ON public.audit_logs FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+-- The audit trigger runs as the table owner (SECURITY DEFINER) and bypasses RLS.
+-- Clients may only append entries attributed to themselves.
+CREATE POLICY "audit_logs_insert_own" ON public.audit_logs FOR INSERT TO authenticated WITH CHECK ((SELECT auth.uid()) = user_id);
 
-CREATE POLICY "drafts_select_own" ON public.drafts FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "drafts_insert_own" ON public.drafts FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "drafts_update_own" ON public.drafts FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "drafts_delete_own" ON public.drafts FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "drafts_select_own" ON public.drafts FOR SELECT TO authenticated USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "drafts_insert_own" ON public.drafts FOR INSERT TO authenticated WITH CHECK (
+  (SELECT auth.uid()) = user_id
+  AND (lead_id IS NULL OR EXISTS (SELECT 1 FROM public.leads l WHERE l.id = lead_id AND l.user_id = (SELECT auth.uid())))
+);
+CREATE POLICY "drafts_update_own" ON public.drafts FOR UPDATE TO authenticated USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "drafts_delete_own" ON public.drafts FOR DELETE TO authenticated USING ((SELECT auth.uid()) = user_id);
 
 -- =============================================================================
 -- INDEXES
@@ -208,8 +227,11 @@ CREATE INDEX idx_leads_user_paginated ON public.leads(user_id, updated_at DESC) 
 -- Leads: for cleanup queries (deleted records)
 CREATE INDEX idx_leads_deleted ON public.leads(deleted_at) WHERE deleted_at IS NOT NULL;
 
--- Leads: full-text search across name + company
-CREATE INDEX idx_leads_search ON public.leads USING gin(to_tsvector('english', coalesce(name, '') || ' ' || coalesce(company, '')));
+-- Leads: trigram indexes for the app's ilike search across name + company
+-- (unqualified opclass resolves through the Supabase SQL editor search_path,
+--  which includes the extensions schema where pg_trgm lives)
+CREATE INDEX idx_leads_name_trgm    ON public.leads USING gin (name gin_trgm_ops);
+CREATE INDEX idx_leads_company_trgm ON public.leads USING gin (company gin_trgm_ops);
 
 -- Lead Touches
 CREATE INDEX idx_touches_lead     ON public.lead_touches(lead_id, touched_at DESC);
@@ -228,6 +250,8 @@ CREATE INDEX idx_audit_user       ON public.audit_logs(user_id, created_at DESC)
 
 -- Drafts
 CREATE INDEX idx_drafts_user_lead ON public.drafts(user_id, lead_id);
+-- Covers the drafts.lead_id foreign key on its own (advisor unindexed_foreign_keys)
+CREATE INDEX idx_drafts_lead      ON public.drafts(lead_id);
 
 -- =============================================================================
 -- FUNCTIONS
@@ -237,9 +261,10 @@ CREATE INDEX idx_drafts_user_lead ON public.drafts(user_id, lead_id);
 CREATE OR REPLACE FUNCTION public.validate_lead_data()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
 BEGIN
-  -- Validate email format if provided
+  -- Validate email format if provided: one @, no whitespace, a dot in the domain.
+  -- Deliberately pragmatic so valid addresses (apostrophes, plus tags, subdomains) pass.
   IF NEW.email IS NOT NULL AND NEW.email != '' THEN
-    IF NEW.email !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' THEN
+    IF NEW.email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN
       RAISE EXCEPTION 'Invalid email format';
     END IF;
   END IF;
@@ -274,7 +299,8 @@ BEGIN
     NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'name', split_part(NEW.email, '@', 1))
-  );
+  )
+  ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
 END;
 $$;
@@ -296,9 +322,11 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.track_stage_change()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   IF OLD.stage IS DISTINCT FROM NEW.stage THEN
+    -- Keep stage_changed_at authoritative for dashboard month buckets
+    NEW.stage_changed_at := now();
     INSERT INTO public.stage_history (lead_id, user_id, from_stage, to_stage)
     VALUES (NEW.id, NEW.user_id, OLD.stage, NEW.stage);
   END IF;
@@ -338,7 +366,7 @@ BEGIN
   IF l.last_sentiment = 'negative' THEN score := score - 15; END IF;
   IF l.last_sentiment = 'positive' THEN score := score + 5; END IF;
 
-  IF EXTRACT(DAY FROM (now() - l.stage_changed_at)) >= 14 THEN score := score - 5; END IF;
+  IF FLOOR(EXTRACT(EPOCH FROM (now() - l.stage_changed_at)) / 86400) >= 14 THEN score := score - 5; END IF;
 
   score := GREATEST(0, LEAST(100, score));
   UPDATE public.leads SET signal_score = score WHERE id = lead_id;
@@ -369,14 +397,17 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.bulk_update_leads_stage(
   lead_ids  UUID[],
-  new_stage TEXT,
-  p_user_id UUID
+  new_stage TEXT
 )
 RETURNS VOID LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
 BEGIN
+  IF new_stage NOT IN ('New', 'Contacted', 'Replied', 'Call Booked', 'Proposal Sent', 'Negotiating', 'Won', 'Lost') THEN
+    RAISE EXCEPTION 'Invalid stage: %', new_stage;
+  END IF;
+  -- Authorize from the verified JWT, never from a caller-supplied id.
   UPDATE public.leads
-  SET stage = new_stage, stage_changed_at = now(), updated_at = now()
-  WHERE id = ANY(lead_ids) AND user_id = p_user_id AND deleted_at IS NULL;
+  SET stage = new_stage
+  WHERE id = ANY(lead_ids) AND user_id = auth.uid() AND deleted_at IS NULL;
 END;
 $$;
 
@@ -402,15 +433,23 @@ BEGIN
     'total_leads',       (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL),
     'pipeline_value',    (SELECT COALESCE(SUM(deal_value), 0) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage NOT IN ('Won', 'Lost')),
     'reply_rate',        (SELECT CASE WHEN COUNT(*) > 0 THEN ROUND((COUNT(*) FILTER (WHERE has_reply = true))::NUMERIC / COUNT(*)::NUMERIC * 100) ELSE 0 END FROM public.leads WHERE user_id = uid AND deleted_at IS NULL),
-    'won_count_month',   (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won' AND EXTRACT(MONTH FROM updated_at) = EXTRACT(MONTH FROM now()) AND EXTRACT(YEAR FROM updated_at) = EXTRACT(YEAR FROM now())),
-    'won_value_month',   (SELECT COALESCE(SUM(deal_value), 0) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won' AND EXTRACT(MONTH FROM updated_at) = EXTRACT(MONTH FROM now()) AND EXTRACT(YEAR FROM updated_at) = EXTRACT(YEAR FROM now())),
-    'stage_counts',      (SELECT jsonb_object_agg(stage, cnt) FROM (SELECT stage, COUNT(*) AS cnt FROM public.leads WHERE user_id = uid AND deleted_at IS NULL GROUP BY stage) sub),
-    'at_risk',           (SELECT jsonb_agg(jsonb_build_object('id', id, 'name', name, 'company', company, 'stage', stage, 'deal_value', deal_value, 'days_silent', GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - COALESCE(last_contact, created_at))) / 86400)))) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage NOT IN ('Won', 'Lost') AND GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - COALESCE(last_contact, created_at))) / 86400)) >= 5 ORDER BY GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - COALESCE(last_contact, created_at))) / 86400)) DESC LIMIT 10),
+    'won_count_month',   (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won' AND stage_changed_at >= date_trunc('month', now())),
+    'won_value_month',   (SELECT COALESCE(SUM(deal_value), 0) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won' AND stage_changed_at >= date_trunc('month', now())),
+    'stage_counts',      (SELECT COALESCE(jsonb_object_agg(stage, cnt), '{}'::jsonb) FROM (SELECT stage, COUNT(*) AS cnt FROM public.leads WHERE user_id = uid AND deleted_at IS NULL GROUP BY stage) sub),
+    'at_risk',           (SELECT COALESCE(jsonb_agg(j ORDER BY (j->>'days_silent')::int DESC), '[]'::jsonb) FROM (
+                           SELECT jsonb_build_object('id', id, 'name', name, 'company', company, 'stage', stage, 'deal_value', deal_value, 'days_silent', GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - COALESCE(last_contact, created_at))) / 86400))) AS j
+                           FROM public.leads
+                           WHERE user_id = uid AND deleted_at IS NULL AND stage NOT IN ('Won', 'Lost')
+                             AND GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - COALESCE(last_contact, created_at))) / 86400)) >= 5
+                           ORDER BY GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (now() - COALESCE(last_contact, created_at))) / 86400)) DESC
+                           LIMIT 10
+                         ) at_risk_rows),
     'total_won',         (SELECT COALESCE(SUM(deal_value), 0) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won'),
     'won_count',         (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won'),
     'pipeline_leads',    (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage NOT IN ('Won', 'Lost')),
+    'new_leads_week',    (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND created_at >= now() - INTERVAL '7 days'),
     'trends_prev_total', (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND created_at >= now() - INTERVAL '14 days' AND created_at < now() - INTERVAL '7 days'),
-    'trends_prev_won',   (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won' AND updated_at >= now() - INTERVAL '14 days' AND updated_at < now() - INTERVAL '7 days')
+    'trends_prev_won',   (SELECT COUNT(*) FROM public.leads WHERE user_id = uid AND deleted_at IS NULL AND stage = 'Won' AND stage_changed_at >= date_trunc('month', now()) - INTERVAL '1 month' AND stage_changed_at < date_trunc('month', now()))
   ) INTO result;
   RETURN result;
 END;
@@ -423,16 +462,6 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.delete_user_account(p_user_id UUID)
-RETURNS VOID LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
-BEGIN
-  DELETE FROM public.leads WHERE user_id = p_user_id;
-  DELETE FROM public.profiles WHERE id = p_user_id;
-  DELETE FROM public.ai_logs WHERE user_id = p_user_id;
-  DELETE FROM public.drafts WHERE user_id = p_user_id;
-END;
-$$;
-
 -- =============================================================================
 -- REVOKE PUBLIC EXECUTE | lock down all RPC-exposed functions
 -- =============================================================================
@@ -441,18 +470,28 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.recompute_signal_score(UUID)                    FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.recompute_all_signal_scores()                    FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.restore_lead(UUID)                               FROM PUBLIC, anon, authenticated;
-REVOKE EXECUTE ON FUNCTION public.bulk_update_leads_stage(UUID[], TEXT, UUID)      FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.bulk_update_leads_stage(UUID[], TEXT)            FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.cleanup_old_deleted_leads()                      FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.get_dashboard_stats()                            FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.hard_delete_lead(UUID)                           FROM PUBLIC, anon, authenticated;
-REVOKE EXECUTE ON FUNCTION public.delete_user_account(UUID)                        FROM PUBLIC, anon, authenticated;
 
 -- Grant back to authenticated only for user-callable functions
 GRANT EXECUTE ON FUNCTION public.recompute_signal_score(UUID)               TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_dashboard_stats()                      TO authenticated;
 GRANT EXECUTE ON FUNCTION public.restore_lead(UUID)                         TO authenticated;
 GRANT EXECUTE ON FUNCTION public.hard_delete_lead(UUID)                     TO authenticated;
-GRANT EXECUTE ON FUNCTION public.bulk_update_leads_stage(UUID[], TEXT, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.bulk_update_leads_stage(UUID[], TEXT) TO authenticated;
+
+-- Maintenance function: server-side (service_role) only, never end users
+GRANT EXECUTE ON FUNCTION public.cleanup_old_deleted_leads()                TO service_role;
+
+-- Trigger functions are not RPC endpoints. Triggers still fire without
+-- EXECUTE grants, but /rest/v1/rpc/<fn> must not reach them (advisor 0028).
+REVOKE EXECUTE ON FUNCTION public.handle_new_user()        FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.log_lead_changes()       FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.track_stage_change()     FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.set_updated_at()         FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.validate_lead_data()     FROM PUBLIC, anon, authenticated;
 
 -- =============================================================================
 -- TRIGGERS
@@ -471,7 +510,7 @@ CREATE TRIGGER trg_drafts_updated
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 CREATE TRIGGER trg_leads_stage_change
-  AFTER UPDATE OF stage ON public.leads
+  BEFORE UPDATE OF stage ON public.leads
   FOR EACH ROW EXECUTE FUNCTION public.track_stage_change();
 
 CREATE TRIGGER on_auth_user_created
@@ -482,10 +521,10 @@ CREATE TRIGGER trg_leads_audit
   AFTER INSERT OR UPDATE OR DELETE ON public.leads
   FOR EACH ROW EXECUTE FUNCTION public.log_lead_changes();
 
--- Data validation trigger (optional - can be disabled if client-side validation is preferred)
--- CREATE TRIGGER trg_leads_validate
---   BEFORE INSERT OR UPDATE ON public.leads
---   FOR EACH ROW EXECUTE FUNCTION public.validate_lead_data();
+-- Data validation trigger: email format (range checks are table CHECK constraints)
+CREATE TRIGGER trg_leads_validate
+  BEFORE INSERT OR UPDATE ON public.leads
+  FOR EACH ROW EXECUTE FUNCTION public.validate_lead_data();
 
 -- =============================================================================
 -- COMMENTS

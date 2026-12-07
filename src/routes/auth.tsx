@@ -100,7 +100,10 @@ function AuthPage() {
             toast.error(
               "Please confirm your email first check your inbox for the confirmation link.",
             );
-          } else if (error.message?.toLowerCase().includes("invalid login credentials") || error.message?.toLowerCase().includes("invalid login")) {
+          } else if (
+            error.message?.toLowerCase().includes("invalid login credentials") ||
+            error.message?.toLowerCase().includes("invalid login")
+          ) {
             toast.error("Incorrect email or password.");
           } else {
             throw error;
@@ -148,9 +151,7 @@ function AuthPage() {
         <LoopMark size={44} className="transition-transform group-hover:-rotate-6" />
         <div className="leading-none">
           <div className="font-extrabold text-xl text-foreground">Loopr</div>
-          <div className="text-[11px] font-bold text-foreground/70 mt-1">
-            Focused CRM
-          </div>
+          <div className="text-[11px] font-bold text-foreground/70 mt-1">Focused CRM</div>
         </div>
       </Link>
 
@@ -182,14 +183,14 @@ function AuthPage() {
 
         <div className="my-5 flex items-center gap-3">
           <div className="flex-1 h-px bg-muted-foreground/15" />
-          <span className="text-[11px] text-muted-foreground">
-            or with email
-          </span>
+          <span className="text-[11px] text-muted-foreground">or with email</span>
           <div className="flex-1 h-px bg-muted-foreground/15" />
         </div>
 
-        <form onSubmit={handleSubmit(submit, (validationErrors) => {
-        })} className="flex flex-col gap-3">
+        <form
+          onSubmit={handleSubmit(submit, (validationErrors) => {})}
+          className="flex flex-col gap-3"
+        >
           {mode === "signup" && (
             <div>
               <NeuInput

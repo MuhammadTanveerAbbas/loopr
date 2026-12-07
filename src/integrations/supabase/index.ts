@@ -205,7 +205,7 @@ export type Database = {
           stage: string;
           stage_changed_at: string;
           starred: boolean;
-          tags: string[];
+          tags: string[] | null;
           updated_at: string;
           user_id: string;
         };
@@ -229,7 +229,7 @@ export type Database = {
           stage?: string;
           stage_changed_at?: string;
           starred?: boolean;
-          tags?: string[];
+          tags?: string[] | null;
           updated_at?: string;
           user_id: string;
         };
@@ -253,7 +253,7 @@ export type Database = {
           stage?: string;
           stage_changed_at?: string;
           starred?: boolean;
-          tags?: string[];
+          tags?: string[] | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -327,7 +327,7 @@ export type Database = {
     };
     Functions: {
       bulk_update_leads_stage: {
-        Args: { lead_ids: string[]; new_stage: string; p_user_id: string };
+        Args: { lead_ids: string[]; new_stage: string };
         Returns: void;
       };
       cleanup_old_deleted_leads: {

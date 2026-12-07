@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 /** Loopr brand mark - CRM people icon. */
 export function LoopMark({ size = 40, className = "" }: { size?: number; className?: string }) {
   return (
-    <img 
-      src="/Loopr.png" 
-      alt="Loopr" 
-      width={size} 
-      height={size} 
+    <img
+      src="/Loopr.png"
+      alt="Loopr"
+      width={size}
+      height={size}
       className={className}
       style={{ width: size, height: size }}
     />

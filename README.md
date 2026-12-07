@@ -2,17 +2,17 @@
 
   <img src="./public/favicon.svg" alt="Loopr Logo" width="80" height="80" />
 
-  # Loopr
+# Loopr
 
-  **A focused CRM that thinks with you built for solo founders running high-touch outbound.**
+**A focused CRM that thinks with you built for solo founders running high-touch outbound.**
 
-  [![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://loopr-io.vercel.app/)
-  [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
-  [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
-  [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=white)](https://reactjs.org)
-  [![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
-  [![Tailwind CSS](https://img.shields.io/badge/Tailwind-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-  [![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://loopr-io.vercel.app/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=white)](https://reactjs.org)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
 
 </div>
 
@@ -42,16 +42,16 @@ Built with the philosophy of "calm productivity" - no notifications, no streaks,
 
 ## 🛠 Tech Stack
 
-| Category | Technology |
-|----------|-----------|
-| Frontend | React 19 + TypeScript + Vite |
-| Styling | Tailwind CSS v4 + custom neobrutal design system |
-| Routing | TanStack Router |
-| State | TanStack React Query |
-| Backend | Supabase (Auth + Database + Edge Functions + RLS) |
-| AI | OpenAI / Compatible API (configurable) |
-| UI Components | Radix UI primitives + custom components |
-| Charts | Custom SVG (no chart library) |
+| Category      | Technology                                        |
+| ------------- | ------------------------------------------------- |
+| Frontend      | React 19 + TypeScript + Vite                      |
+| Styling       | Tailwind CSS v4 + custom neobrutal design system  |
+| Routing       | TanStack Router                                   |
+| State         | TanStack React Query                              |
+| Backend       | Supabase (Auth + Database + Edge Functions + RLS) |
+| AI            | OpenAI / Compatible API (configurable)            |
+| UI Components | Radix UI primitives + custom components           |
+| Charts        | Custom SVG (no chart library)                     |
 
 ---
 
@@ -104,6 +104,7 @@ AI_ENDPOINT=https://api.openai.com/v1/chat/completions
 ```
 
 Get your keys:
+
 - **Supabase**: https://supabase.com
 - **Groq**: https://console.groq.com
 
@@ -170,15 +171,15 @@ loopr/
 
 ## 📦 Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `pnpm dev` | Start development server |
-| `pnpm build` | Build for production |
-| `pnpm preview` | Preview production build |
-| `pnpm lint` | Run ESLint |
+| Command          | Description                  |
+| ---------------- | ---------------------------- |
+| `pnpm dev`       | Start development server     |
+| `pnpm build`     | Build for production         |
+| `pnpm preview`   | Preview production build     |
+| `pnpm lint`      | Run ESLint                   |
 | `pnpm typecheck` | Run TypeScript type checking |
-| `pnpm test` | Run Vitest test suite |
-| `pnpm format` | Format code with Prettier |
+| `pnpm test`      | Run Vitest test suite        |
+| `pnpm format`    | Format code with Prettier    |
 
 ---
 
@@ -234,7 +235,6 @@ Contributions are welcome! Feel free to:
 Distributed under the MIT License. See `LICENSE` for more information.
 
 ---
-
 
 ## 👨‍💻 Built by Muhammad Tanveer Abbas
 

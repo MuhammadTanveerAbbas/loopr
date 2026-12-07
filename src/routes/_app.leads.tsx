@@ -5,6 +5,7 @@ import {
   useUpdateLead,
   useCreateLead,
   useDeleteLead,
+  fetchAllLeads,
   STAGES,
   type Lead,
 } from "@/lib/leads-api";
@@ -37,15 +38,18 @@ export const Route = createFileRoute("/_app/leads")({
 
 function LeadsPage() {
   const { user } = useAuth();
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
+  const [stageFilter, setStageFilter] = useState<string>("all");
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useLeadsInfinite();
+    useLeadsInfinite({
+      search: debouncedSearch || undefined,
+      stage: stageFilter === "all" ? undefined : stageFilter,
+    });
   const leads = useMemo(() => data?.pages.flatMap((page) => page.leads) ?? [], [data]);
   const update = useUpdateLead();
   const create = useCreateLead();
   const del = useDeleteLead();
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
-  const [stageFilter, setStageFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"signal" | "silent" | "value" | "contact">("signal");
   const [openLead, setOpenLead] = useState<Lead | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Lead | null>(null);
@@ -70,15 +74,7 @@ function LeadsPage() {
   }, [exportOpen]);
 
   const filtered = useMemo(() => {
-    let r = leads.slice();
-    if (debouncedSearch) {
-      const s = debouncedSearch.toLowerCase();
-      r = r.filter(
-        (l: Lead) =>
-          l.name.toLowerCase().includes(s) || (l.company ?? "").toLowerCase().includes(s),
-      );
-    }
-    if (stageFilter !== "all") r = r.filter((l) => l.stage === stageFilter);
+    const r = leads.slice();
     if (sortBy === "signal") r.sort((a, b) => b.signal_score - a.signal_score);
     if (sortBy === "silent")
       r.sort((a, b) => (daysSilent(b.last_contact) ?? -1) - (daysSilent(a.last_contact) ?? -1));
@@ -86,7 +82,7 @@ function LeadsPage() {
     if (sortBy === "contact")
       r.sort((a, b) => (b.last_contact || "").localeCompare(a.last_contact || ""));
     return r;
-  }, [leads, debouncedSearch, stageFilter, sortBy]);
+  }, [leads, sortBy]);
 
   if (error) {
     return (
@@ -132,21 +128,33 @@ function LeadsPage() {
     else next.add(id);
     setSelectedIds(next);
   };
-  const bulkStageUpdate = (stage: string) => {
-    Array.from(selectedIds).forEach((id) =>
-      update.mutate({
-        id,
-        patch: { stage, stage_changed_at: new Date().toISOString() },
-        userId: user!.id,
-      }),
-    );
-    toast.success(`${selectedIds.size} leads updated`);
-    setSelectedIds(new Set());
+  const bulkStageUpdate = async (stage: string) => {
+    const ids = Array.from(selectedIds);
+    try {
+      await Promise.all(
+        ids.map((id) =>
+          update.mutateAsync({
+            id,
+            patch: { stage, stage_changed_at: new Date().toISOString() },
+            userId: user!.id,
+          }),
+        ),
+      );
+      toast.success(`${ids.length} leads updated`);
+      setSelectedIds(new Set());
+    } catch (e) {
+      toast.error(sanitizeErrorMessage(e, "Failed to update leads. Please try again."));
+    }
   };
-  const bulkDelete = () => {
-    selectedIds.forEach((id) => del.mutate({ id, userId: user!.id }));
-    toast.success(`${selectedIds.size} leads moved to trash`);
-    setSelectedIds(new Set());
+  const bulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    try {
+      await Promise.all(ids.map((id) => del.mutateAsync({ id, userId: user!.id })));
+      toast.success(`${ids.length} leads moved to trash`);
+      setSelectedIds(new Set());
+    } catch (e) {
+      toast.error(sanitizeErrorMessage(e, "Failed to move leads to trash. Please try again."));
+    }
   };
 
   const addLead = async () => {
@@ -160,7 +168,15 @@ function LeadsPage() {
   };
 
   const exportCsv = async (all: boolean) => {
-    const data = all ? leads : filtered;
+    let data: Lead[] = filtered;
+    if (all) {
+      try {
+        data = await fetchAllLeads();
+      } catch (e) {
+        toast.error(sanitizeErrorMessage(e, "Failed to export leads. Please try again."));
+        return;
+      }
+    }
     const headers = [
       "Name",
       "Company",

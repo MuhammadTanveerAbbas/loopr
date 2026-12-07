@@ -239,9 +239,7 @@ function Pipeline() {
                           <span
                             className={`w-2.5 h-2.5 rounded-full ${meta.dot} border-2 border-black shrink-0`}
                           />
-                          <span className="text-xs font-extrabold text-foreground">
-                            {stage}
-                          </span>
+                          <span className="text-xs font-extrabold text-foreground">{stage}</span>
                           <span className="bg-black/10 text-foreground text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-black/10">
                             {items.length}
                           </span>
@@ -402,9 +400,7 @@ const KanbanCard = memo(function KanbanCard({
       {/* Signal score bar */}
       <div className="mt-2.5">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[9px] font-bold text-muted-foreground">
-            Signal
-          </span>
+          <span className="text-[9px] font-bold text-muted-foreground">Signal</span>
           <span className="text-[10px] font-extrabold" style={{ color: scoreBarColor }}>
             {lead.signal_score}
           </span>

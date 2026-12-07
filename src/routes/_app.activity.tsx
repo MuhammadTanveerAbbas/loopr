@@ -49,15 +49,16 @@ function ActivityPage() {
     isLoading: auditLoading,
     error: auditError,
   } = useQuery({
-    queryKey: ["audit_logs"],
+    queryKey: ["audit_logs", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("audit_logs")
         .select("*")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(50);
+      if (error) throw error;
       return data ?? [];
     },
   });
@@ -67,15 +68,16 @@ function ActivityPage() {
     isLoading: aiLoading,
     error: aiError,
   } = useQuery({
-    queryKey: ["ai_logs_recent"],
+    queryKey: ["ai_logs_recent", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("ai_logs")
         .select("*")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(20);
+      if (error) throw error;
       return data ?? [];
     },
   });

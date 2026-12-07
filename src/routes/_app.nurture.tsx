@@ -79,7 +79,7 @@ function Nurture() {
         body: { task: "reengage", payload: { name, company, stage } },
       });
       if (res.error) throw res.error;
-      setDrafts({ ...drafts, [id]: res.data?.output ?? "" });
+      setDrafts((prev) => ({ ...prev, [id]: res.data?.output ?? "" }));
     } catch {
       toast.error("Failed to generate draft");
     } finally {

@@ -106,6 +106,7 @@ function ImportPage() {
           user_id: user.id,
           source: row.source || "csv_import",
         });
+        if (email) existingEmails.add(email.toLowerCase());
         imported++;
       }
 
@@ -201,9 +202,7 @@ function ImportPage() {
       </NeuCard>
 
       <NeuCard className="rounded-2xl p-4">
-        <h3 className="text-xs font-semibold text-muted-foreground mb-2">
-          CSV Format Example
-        </h3>
+        <h3 className="text-xs font-semibold text-muted-foreground mb-2">CSV Format Example</h3>
         <pre className="text-xs text-muted-foreground bg-foreground/5 rounded-lg p-3 overflow-x-auto">
           name,email,company,deal_value,source{`\n`}Acme Corp,acme@example.com,Acme
           Inc,5000,referral{`\n`}Bob Smith,bob@example.com,,1000,website
